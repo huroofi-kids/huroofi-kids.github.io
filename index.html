@@ -1261,10 +1261,91 @@ var GC_URL='https://huroofi.goatcounter.com/count',GC_LAST='';
 function gcSend(p,ev){try{if(/^(localhost|127\.|\[::1\])/.test(location.hostname))return;
   const q='p='+encodeURIComponent(p)+(ev?'&e=true':'')+'&t='+encodeURIComponent(p)+'&s='+screen.width+','+screen.height+','+(window.devicePixelRatio||1)+'&rnd='+Math.random().toString(36).slice(2);
   const i=new Image();i.referrerPolicy='no-referrer';i.src=GC_URL+'?'+q}catch(e){}}
-function track(n){gcSend(String(n),true)}
+function track(n){gcSend(String(n),true);try{typeof hmOnEvent==='function'&&hmOnEvent(n)}catch(e){}}
 function gcView(h){const p='/'+String(h||'home').replace(/^#/,'').replace(/-\d+$/,'').replace(/\d+/g,'')||'/home';if(p===GC_LAST)return;GC_LAST=p;gcSend(p,false)}
 try{window.addEventListener('appinstalled',()=>track('تثبيت-التطبيق'));
   setTimeout(()=>track((matchMedia('(display-mode: standalone)').matches||navigator.standalone)?'فتح-من-الأيقونة':'فتح-من-المتصفح'),1500)}catch(e){}
+
+/* ============ بيتي والمتجر: الطفل يجمع النجوم ويشتري أغراض ويجهّز بيته غرفة غرفة ============ */
+var HM_K='huroofi-bayti-v1';
+var HM_ALL_OPEN=false; /* للتجربة فقط: يفتح كل الغرف */
+var HM_ROOMS=[{id:'bed',t:'غرفة النوم',ic:'🛏️',img:'h-room1.jpg'},{id:'liv',t:'الصالة',ic:'🛋️',img:'h-room2.jpg'},{id:'kit',t:'المطبخ',ic:'🍳',img:'h-room3.jpg'},{id:'gard',t:'الحديقة',ic:'🌳',img:'h-room4.jpg'}];
+/* r: الغرفة، p: السعر بالنجوم، w: العرض، x,y: المكان الأول (y = أسفل القطعة٪)، wall: على الجدار، flat: على الأرض، need: لازم لتكتمل الغرفة، free: بدون اشتراك */
+var HM_IT=[
+ {r:'bed',id:'bed',t:'سرير',p:40,w:36,x:76,y:74,need:1,free:1},{r:'bed',id:'rug',t:'سجادة',p:15,w:38,x:46,y:84,need:1,free:1,flat:1},
+ {r:'bed',id:'shelf',t:'مكتبة',p:30,w:19,x:13,y:60,need:1,free:1},{r:'bed',id:'desk',t:'مكتب وكرسي',p:30,w:26,x:36,y:66,need:1,free:1},
+ {r:'bed',id:'chest',t:'صندوق الألعاب',p:25,w:20,x:62,y:86,need:1,free:1},{r:'bed',id:'lamp',t:'لمبة',p:15,w:8,x:92,y:63,need:1,free:1},
+ {r:'bed',id:'plant',t:'نبتة',p:10,w:14,x:7,y:85,need:1,free:1},{r:'bed',id:'wardrobe',t:'دولاب',p:35,w:19,x:57,y:50,need:1,free:1},
+ {r:'bed',id:'bean',t:'كرسي بين باق',p:20,w:21,x:25,y:86,need:1,free:1},
+ {r:'bed',id:'pic',t:'لوحة',p:15,w:15,x:28,y:30,wall:1,free:1},{r:'bed',id:'ball',t:'كرة',p:8,w:9,x:84,y:87,free:1},{r:'bed',id:'teddy',t:'دبدوب',p:20,w:11,x:72,y:85,free:1},
+ {r:'bed',id:'clock',t:'ساعة',p:15,w:10,x:88,y:22,wall:1},{r:'bed',id:'rocket',t:'صاروخ',p:25,w:9,x:16,y:87},{r:'bed',id:'globe',t:'مجسم الأرض',p:25,w:9,x:40,y:52},
+ {r:'bed',id:'tent',t:'خيمة',p:45,w:25,x:50,y:72},{r:'bed',id:'fish',t:'حوض سمك',p:50,w:13,x:30,y:52},{r:'bed',id:'cat',t:'قطة',p:60,w:17,x:56,y:78},
+ {r:'liv',id:'sofa',t:'كنبة',p:50,w:40,x:50,y:60,need:1},{r:'liv',id:'arug',t:'زولية',p:30,w:46,x:50,y:80,need:1,flat:1},
+ {r:'liv',id:'ctable',t:'طاولة قهوة',p:25,w:24,x:50,y:78,need:1},{r:'liv',id:'tv',t:'تلفزيون',p:45,w:28,x:72,y:50,need:1},
+ {r:'liv',id:'chair',t:'كرسي',p:30,w:19,x:15,y:76,need:1},{r:'liv',id:'palm',t:'نخلة داخلية',p:20,w:15,x:90,y:72,need:1},
+ {r:'liv',id:'bcase',t:'مكتبة',p:35,w:17,x:28,y:52,need:1},{r:'liv',id:'flamp',t:'لمبة',p:15,w:9,x:6,y:62,need:1},
+ {r:'liv',id:'mirror',t:'مراية',p:20,w:10,x:88,y:24,wall:1,need:1},
+ {r:'kit',id:'counter',t:'دواليب ومغسلة',p:45,w:34,x:24,y:52,need:1},{r:'kit',id:'fridge',t:'ثلاجة',p:40,w:15,x:56,y:50,need:1},
+ {r:'kit',id:'stove',t:'فرن',p:35,w:20,x:78,y:53,need:1},{r:'kit',id:'dtable',t:'طاولة الطعام',p:40,w:34,x:48,y:82,need:1},
+ {r:'kit',id:'fruit',t:'صحن فواكه',p:10,w:10,x:20,y:72,need:1},{r:'kit',id:'wshelf',t:'رف الجرار',p:20,w:20,x:86,y:24,wall:1,need:1},
+ {r:'kit',id:'micro',t:'مايكرويف',p:25,w:12,x:12,y:66,need:1},{r:'kit',id:'kettle',t:'إبريق وطقم شاي',p:15,w:10,x:80,y:74,need:1},
+ {r:'kit',id:'herb',t:'نبتة ريحان',p:10,w:9,x:92,y:86,need:1},
+ {r:'gard',id:'tree',t:'شجرة',p:40,w:30,x:14,y:56,need:1},{r:'gard',id:'dpalm',t:'نخلة',p:45,w:22,x:88,y:54,need:1},
+ {r:'gard',id:'swing',t:'مرجيحة',p:50,w:30,x:46,y:54,need:1},{r:'gard',id:'slide',t:'زحليقة',p:40,w:20,x:24,y:80,need:1},
+ {r:'gard',id:'flowers',t:'حوض ورد',p:20,w:24,x:66,y:76,need:1},{r:'gard',id:'fount',t:'نافورة',p:45,w:20,x:48,y:72,need:1},
+ {r:'gard',id:'bench',t:'كرسي حديقة',p:25,w:22,x:78,y:86,need:1},{r:'gard',id:'puppy',t:'جرو',p:70,w:11,x:46,y:88,need:1},
+ {r:'gard',id:'pool',t:'مسبح أطفال',p:40,w:22,x:15,y:88,need:1,flat:1}];
+function hmGet(){let d;try{d=JSON.parse(localStorage.getItem(HM_K)||'null')}catch(e){}return Object.assign({bonus:20,spent:0,own:[],pos:{},day:'',room:'bed'},d||{})}
+function hmSet(d){try{localStorage.setItem(HM_K,JSON.stringify(d))}catch(e){}}
+function hmBal(d){d=d||hmGet();return Math.max(0,(P.stars||0)+d.bonus-d.spent)}
+function hmSub(){return HM_ALL_OPEN||(typeof kidAll==='function'&&kidAll())}
+function hmToast(n,why){try{const t=document.createElement('div');t.className='hmtoast';t.textContent=typeof n==='number'?`+${n} ⭐ ${why||''}`:n;document.body.appendChild(t);setTimeout(()=>t.remove(),2300)}catch(e){}}
+function hmEarn(n,why){if(typeof ROLE!=='undefined'&&ROLE!=='kid')return;const d=hmGet();d.bonus+=n;hmSet(d);hmToast(n,why);try{updStars()}catch(e){}}
+function hmOnEvent(e){e=String(e);
+  if(/^قصة-انتهت-/.test(e))hmEarn(10,'قصة كاملة');
+  else if(e==='رحلة-حرف-انتهت')hmEarn(8,'رحلة الحرف');
+  else if(/^مغامرات-مرحلة-/.test(e))hmEarn(12,'مرحلة مغامرات');
+  else if(/^أكمل-/.test(e))hmEarn(2,'لعبة')}
+function hmDaily(){const d=hmGet(),t=new Date(),k=t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate();if(d.day===k)return;d.day=k;const first=!d.seen;d.seen=1;hmSet(d);if(!first)hmEarn(5,'هدية لالي اليومية 🎁')}
+function hmName(){return (typeof KID!=='undefined'&&KID.name)?KID.name:''}
+function hmNeed(r){return HM_IT.filter(i=>i.r===r&&i.need)}
+function hmDone(d,r){return hmNeed(r).every(i=>d.own.includes(i.id))}
+/* هل الغرفة مفتوحة؟ يرجع '' أو سبب القفل */
+function hmLock(d,k){if(k===0||HM_ALL_OPEN)return '';if(!hmSub())return 'sub';if(!hmDone(d,HM_ROOMS[k-1].id))return 'prev';return ''}
+function hmRoomHTML(d,R){
+  const its=HM_IT.filter(i=>i.r===R.id&&d.own.includes(i.id)).map(i=>{const p=d.pos[i.id]||[i.x,i.y],s=i.wall?1:.55+.45*(p[1]/100);
+    return `<img class="hmit${i.flat?' flat':''}${i.wall?' wall':''}" data-hm="${i.id}" src="h-${i.id}.png" alt="${i.t}" draggable="false" style="left:${p[0]}%;top:${p[1]}%;width:calc(var(--hmu) * ${(i.w*s).toFixed(2)} / 100);z-index:${i.flat?1:i.wall?2:Math.round(p[1])+5}">`}).join('');
+  return `<div class="hmroom" id="hmroom" style="background-image:url(${R.img})">${its}</div>`}
+function hmPage(){hmDaily();const d=hmGet();let k=Math.max(0,HM_ROOMS.findIndex(r=>r.id===d.room));if(hmLock(d,k))k=0;const R=HM_ROOMS[k],need=hmNeed(R.id),got=need.filter(i=>d.own.includes(i.id)).length,done=got>=need.length,nm=hmName(),own=HM_IT.some(i=>i.r===R.id&&d.own.includes(i.id));
+  const nx=HM_ROOMS[k+1];
+  const msg=done?`🎉 ${typeof gx==='function'?gx('كمّلت ','كمّلتي ')+R.t+'!':'كمّلت '+R.t+'!'}${nx?' انتقل إلى '+nx.t+' '+nx.ic:' بيتك صار كامل 🏡'}`:!own?`اجمع النجوم ⭐ واشترِ أول قطعة ل${R.t}`:`اجمع النجوم ⭐ لتكمل بيتك · ${got} من ${need.length}`;
+  app.innerHTML=`<div class="hmfull"><div class="hmstage">${hmRoomHTML(d,R)}</div>
+   <div class="hmbar"><span class="hmname">🏠 ${nm?'بيت '+esc(nm):'بيتي'}</span><span class="hmbal">⭐ ${hmBal(d)}</span></div>
+   <div class="hmtabs">${HM_ROOMS.map((r,i)=>{const l=hmLock(d,i);return `<button data-hmroom="${i}" class="${i===k?'on':''}${l?' lk':''}">${r.ic}<span>${r.t}</span>${l?'<i>🔒</i>':hmDone(d,r.id)?'<i>✓</i>':''}</button>`}).join('')}</div>
+   <a class="hmmsg${done?' ok':''}" href="${done&&nx?'#bayti':'#shop'}" ${done&&nx?`data-hmroom="${k+1}"`:''}>${msg}${done?'':' <i>🛍️</i>'}</a></div>`;
+  hmDrag();try{updStars()}catch(e){}}
+function hmDrag(){const room=document.getElementById('hmroom');if(!room)return;let cur=null,ox=0,oy=0;
+  room.addEventListener('pointerdown',e=>{const t=e.target.closest('.hmit');if(!t)return;e.preventDefault();cur=t;t.setPointerCapture(e.pointerId);const r=room.getBoundingClientRect(),l=parseFloat(t.style.left),tp=parseFloat(t.style.top);ox=(e.clientX-r.left)/r.width*100-l;oy=(e.clientY-r.top)/r.height*100-tp;t.classList.add('drag')});
+  room.addEventListener('pointermove',e=>{if(!cur)return;const r=room.getBoundingClientRect(),it=HM_IT.find(i=>i.id===cur.dataset.hm);let x=(e.clientX-r.left)/r.width*100-ox,y=(e.clientY-r.top)/r.height*100-oy;
+    x=Math.max(2,Math.min(98,x));y=Math.max(it.wall?12:42,Math.min(it.wall?40:88,y));cur.style.left=x+'%';cur.style.top=y+'%';if(!it.wall){const s=.55+.45*(y/100);cur.style.width=`calc(var(--hmu) * ${(it.w*s).toFixed(2)} / 100)`;if(!it.flat)cur.style.zIndex=Math.round(y)+5}});
+  const end=()=>{if(!cur)return;const d=hmGet();d.pos[cur.dataset.hm]=[+parseFloat(cur.style.left).toFixed(1),+parseFloat(cur.style.top).toFixed(1)];hmSet(d);cur.classList.remove('drag');cur=null;typeof tap==='function'&&tap()};
+  room.addEventListener('pointerup',end);room.addEventListener('pointercancel',end)}
+function shopPage(){hmDaily();const d=hmGet(),b=hmBal(d),sub=hmSub();
+  const card=(i,rl)=>{const own=d.own.includes(i.id),lock=rl||(!i.free&&!sub);
+    return `<div class="shit${own?' own':''}"><img src="h-${i.id}.png" alt="" loading="lazy"><b>${i.t}</b><span class="shp">⭐ ${i.p}</span>
+      ${own?'<span class="shok">✓ في بيتك</span>':lock?`<button class="pill" data-hmlock="${rl||'sub'}">🔒 ${rl==='prev'?'كمّل الغرفة السابقة':'بالاشتراك'}</button>`:b>=i.p?`<button class="pill g" data-hmbuy="${i.id}">اشترِ</button>`:`<span class="shno">يحتاج ⭐ ${i.p-b} بعد</span>`}</div>`};
+  const sec=HM_ROOMS.map((r,k)=>{const rl=hmLock(d,k),its=HM_IT.filter(i=>i.r===r.id);
+    const main=its.filter(i=>i.need),extra=its.filter(i=>!i.need);
+    return `<h3 class="shh">${r.ic} ${r.t}${rl?' 🔒':hmDone(d,r.id)?' ✓':''}</h3><div class="shgrid">${main.map(i=>card(i,rl)).join('')}</div>${extra.length?`<h3 class="shh">🧸 ألعاب وزينة ل${r.t}</h3><div class="shgrid">${extra.map(i=>card(i,rl)).join('')}</div>`:''}`}).join('');
+  app.innerHTML=`<div class="hmtop"><h2>🛍️ المتجر</h2><span class="hmbal">⭐ ${b}</span></div>${sec}`}
+document.addEventListener('click',e=>{const rb=e.target.closest('[data-hmroom]');
+  if(rb){e.preventDefault();const k=+rb.dataset.hmroom,d=hmGet(),l=hmLock(d,k);if(l==='sub'){paywall('kid');return}if(l==='prev'){hmToast(`🔒 ${typeof gx==='function'?gx('كمّل','كمّلي'):'كمّل'} ${HM_ROOMS[k-1].t} أولًا`);return}d.room=HM_ROOMS[k].id;hmSet(d);if(location.hash!=='#bayti')location.hash='bayti';else hmPage();return}
+  const b=e.target.closest('[data-hmbuy],[data-hmlock]');if(!b)return;
+  if(b.dataset.hmlock){if(b.dataset.hmlock==='prev')hmToast('🔒 كمّل أغراض الغرفة السابقة أولًا');else paywall('kid');return}
+  const it=HM_IT.find(i=>i.id===b.dataset.hmbuy),d=hmGet();if(!it||d.own.includes(it.id))return;const ri=HM_ROOMS.findIndex(r=>r.id===it.r);if(hmLock(d,ri)||(!it.free&&!hmSub())){paywall('kid');return}
+  if(hmBal(d)<it.p)return;d.spent+=it.p;d.own.push(it.id);d.room=it.r;hmSet(d);try{updStars()}catch(_){}typeof track==='function'&&track('شراء-'+it.id);
+  try{tone('win');confetti()}catch(_){}const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="card hmbought"><img src="h-${it.id}.png" alt=""><h2>${typeof gx==='function'?gx('اشتريت','اشتريتي'):'اشتريت'} ${it.t}! 🎉</h2><p>صار في ${HM_ROOMS[ri].t}، ${typeof gx==='function'?gx('رتّبه','رتّبيه'):'رتّبه'} في المكان اللي تحبه</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><a class="pill g" href="#bayti" data-act="closeModal">🏠 روح لبيتي</a><button class="pill" data-act="closeModal">🛍️ أكمل التسوق</button></div></div>`;
+  document.body.appendChild(m);shopPage()});
 
 function games(){
   const nw=L.filter((_,i)=>weak(i)).length;
@@ -1426,7 +1507,7 @@ function progress(){
 /* ============ مؤثرات ============ */
 function confetti(){const fx=$('#fx');const cols=['#ff6b5b','#ffc928','#22c07a','#2f9bff','#9c5cff','#ff5fa2'];const d=document.createElement('div');d.className='confetti';d.innerHTML=Array.from({length:70},()=>`<i style="left:${Math.random()*100}%;background:${cols[rnd(6)]};animation-duration:${1.8+Math.random()*1.8}s;animation-delay:${Math.random()*.6}s"></i>`).join('');fx.appendChild(d);setTimeout(()=>d.remove(),4500)}
 function checkAllDone(){if(nLearned()===28&&!P.doneShown){P.doneShown=true;save();const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="card"><div style="font-size:100px">🏆</div><h2 style="font-size:40px">مبروك يا بطل!</h2><p style="font-size:20px">تعلّمت جميع الحروف العربية الثمانية والعشرين مع حركاتها!</p><button class="pill g" data-act="closeModal">شكراً لالي 🦉</button></div>`;document.body.appendChild(m);confetti();tone('win');say('مَبْرُوك يَا بَطَل! تَعَلَّمْتَ جَمِيعَ الحُرُوفِ العَرَبِيَّة')}}
-function updStars(){$('#starCount').textContent=P.stars}
+function updStars(){$('#starCount').textContent=typeof hmBal==='function'?hmBal():P.stars}
 
 /* ============ خانة المعلمين ============ */
 const NJ='اأإآدذرزو';
@@ -3745,6 +3826,8 @@ function route(){
   else if(h==='skq'){skPlay();if(SG&&SG.qi===0&&!SG.q.tries&&!SG.q.locked)setTimeout(()=>skSay(true),250)}
   else if(/^hwdone-\d+$/.test(h))hwDonePage(+h.slice(7));
   else if(h==='teacher'||/^t-(board|plans|sheets|games|hw)$/.test(h)){if(h!=='t-games')clearInterval(TB.timer);teacher(h)}
+  else if(h==='bayti')hmPage();
+  else if(h==='shop')shopPage();
   else if(/^fun(-[a-z]+)?$/.test(h)&&typeof funRoute==='function')funRoute(h);
   else if(/^story(-[a-z]+)?$/.test(h)&&typeof storyRoute==='function')storyRoute(h);
   else home();
@@ -4051,7 +4134,7 @@ function qH(y){return Math.max(120,.4*y-12)} /* طول الشخصية حسب ا�
 
 /* خريطة المغامرات: صورة طولية فيها طريق ودوائر المراحل */
 /* أول مرحلتين مجانًا، والباقي بالاشتراك */
-var QFREE=2;function qPaid(k){return k<=QFREE||(typeof kidAll==='function'&&kidAll())}
+var QFREE=2;function qPaid(k){return (typeof Q_ALL_OPEN!=='undefined'&&Q_ALL_OPEN)||k<=QFREE||(typeof kidAll==='function'&&kidAll())}
 var QMAP={img:'q-map.jpg',pts:[[510,1380],[628,1222],[685,1022],[428,752],[623,572],[268,370],[600,193]],soon:[]};
 function funQuest(){funStop();const d=qSave(),n=QLV.length,cur=Math.min(d.u,n)-1,prev=d.m==null?cur:Math.min(d.m,cur),gl=typeof girl==='function'&&girl(),P=QMAP.pts;
   const pc=(i,o)=>`left:${P[i][0]/10.24+(o||0)}%;top:${P[i][1]/15.36}%`;
@@ -4626,9 +4709,9 @@ function ctUse(id){const d=STORY_DATA[id]||STORY_DATA.food;CT_CUR=d;ST_L=d.L;CT_
 
 /* ---------- الشريط السفلي: الدروس / الألعاب ---------- */
 (function(){const n=document.createElement('nav');n.className='tabbar';n.setAttribute('aria-label','التنقّل');
-  n.innerHTML=`<a href="#home" data-tab="learn"><span>📚</span>الدروس</a><a href="#story" data-tab="story"><span>📖</span>القصص</a><a href="#fun" data-tab="fun"><span>🎮</span>الألعاب</a>`;document.body.appendChild(n)})();
+  n.innerHTML=`<a href="#home" data-tab="learn"><span>📚</span>الدروس</a><a href="#story" data-tab="story"><span>📖</span>القصص</a><a href="#fun" data-tab="fun"><span>🎮</span>الألعاب</a><a href="#bayti" data-tab="bayti"><span>🏠</span>بيتي</a><a href="#shop" data-tab="shop"><span>🛍️</span>المتجر</a>`;document.body.appendChild(n)})();
 function updTabs(){const h=location.hash.slice(1)||'home',kid=ROLE==='kid'&&!document.body.classList.contains('choosing')&&h!=='name';
-  document.body.classList.toggle('hastabs',kid);document.body.classList.toggle('fungame',/^(fun|story)-/.test(h));document.querySelectorAll('.tabbar a').forEach(a=>{const tb=/^fun/.test(h)?'fun':/^story/.test(h)?'story':'learn',on=a.dataset.tab===tb;a.classList.toggle('on',on);a.setAttribute('aria-current',on?'page':'false')})}
+  document.body.classList.toggle('hastabs',kid);document.body.classList.toggle('fungame',/^(fun|story)-/.test(h));document.querySelectorAll('.tabbar a').forEach(a=>{const tb=/^fun/.test(h)?'fun':/^story/.test(h)?'story':h==='bayti'?'bayti':h==='shop'?'shop':'learn',on=a.dataset.tab===tb;a.classList.toggle('on',on);a.setAttribute('aria-current',on?'page':'false')})}
 }
 </script>
 <style id="funcss">
@@ -5179,6 +5262,40 @@ body.fungame .simmsg{margin:4px 0}
 .slbd.num .slt em{display:block}
 .slbd.done .slt{border-color:transparent;border-radius:0}
 .slref{width:54px;flex:0 0 auto;aspect-ratio:1;border-radius:14px;background-size:cover;box-shadow:0 0 0 3px #fff,0 4px 10px rgba(0,0,0,.15)}
+
+/* بيتي على كامل الشاشة */
+body:has(.hmfull) header.top{display:none}
+.hmfull{position:fixed;inset:0;z-index:30;overflow:hidden;background:#e9dcc6}
+.hmfull{--hmu:min(max(100vw,100vh),125vw)}.hmstage{position:absolute;inset:0}
+.hmstage .hmroom{width:100%;height:100%;max-width:none;aspect-ratio:auto;border-radius:0;box-shadow:none;margin:0;background-size:cover;background-position:center}
+.hmbar{z-index:200;position:absolute;top:calc(12px + env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none}
+.hmname{background:rgba(255,255,255,.92);color:#1d2b4f;font-weight:900;font-size:clamp(18px,4.5vw,24px);border-radius:18px;padding:6px 14px;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.hmmsg{z-index:200;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));white-space:nowrap;background:#1d2b4f;color:#fff;text-decoration:none;font-weight:900;font-size:clamp(15px,3.8vw,19px);border-radius:20px;padding:10px 18px;box-shadow:0 6px 16px rgba(0,0,0,.25);display:flex;gap:8px;align-items:center;animation:hmpulse 2.4s ease-in-out infinite}
+.hmmsg.ok{background:#2fbf71;animation:none}.hmmsg i{font-style:normal;background:#ffc928;border-radius:12px;padding:2px 8px}
+@keyframes hmpulse{50%{transform:translateX(-50%) scale(1.04)}}
+.hmtabs{position:absolute;z-index:200;top:calc(64px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:6px;background:rgba(255,255,255,.85);border-radius:18px;padding:5px;box-shadow:0 4px 12px rgba(0,0,0,.12);max-width:calc(100vw - 20px);overflow-x:auto;scrollbar-width:none}
+.hmtabs button{position:relative;flex:0 0 auto;border:none;background:transparent;border-radius:14px;padding:5px 10px;font:inherit;font-weight:900;font-size:15px;color:#1d2b4f;display:flex;align-items:center;gap:4px;cursor:pointer}
+.hmtabs button.on{background:#ffc928}.hmtabs button.lk{opacity:.6}.hmtabs button i{font-style:normal;font-size:12px}
+@media(max-width:520px){.hmtabs button span{display:none}.hmtabs button{font-size:20px;padding:4px 10px}}
+/* بيتي والمتجر */
+.hmtop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 10px}.hmtop h2{margin:0;flex:1;font-size:clamp(24px,5vw,32px)}
+.hmbal{background:#fff3c4;color:#7a4a00;font-weight:900;font-size:20px;border-radius:16px;padding:6px 14px;box-shadow:0 3px 0 #e0a800}
+.hmrooms{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px;scrollbar-width:none}.hmrooms span{flex:0 0 auto;background:#f1f3f8;border-radius:14px;padding:6px 12px;font-weight:800;font-size:15px;color:#667}.hmrooms span.on{background:#ffc928;color:#1d2b4f}
+.hmroom{position:relative;width:min(100%,640px);aspect-ratio:1;margin:0 auto;border-radius:24px;overflow:hidden;background:center/cover no-repeat;box-shadow:0 8px 24px rgba(29,43,79,.18);touch-action:none;user-select:none;-webkit-user-select:none}
+.hmit{position:absolute;transform:translate(-50%,-100%);touch-action:none;cursor:grab;filter:drop-shadow(0 8px 6px rgba(0,0,0,.22));transition:filter .15s}
+.hmit.flat{transform:translate(-50%,-60%);filter:none}.hmit.wall{transform:translate(-50%,-50%);filter:drop-shadow(0 3px 4px rgba(0,0,0,.18))}
+.hmit.drag{cursor:grabbing;filter:drop-shadow(0 16px 10px rgba(0,0,0,.3)) brightness(1.05)}
+.hmempty{position:absolute;left:50%;top:62%;transform:translate(-50%,-50%);background:rgba(255,255,255,.9);border-radius:20px;padding:14px 18px;text-align:center;font-weight:800;font-size:18px;color:#1d2b4f}
+.hmprog{max-width:640px;margin:12px auto 0;text-align:center}.hmprog b{font-size:18px}.hmprog .pbar{display:block;height:12px;background:#eef1f7;border-radius:8px;margin:8px 0;overflow:hidden}.hmprog .pbar em{display:block;height:100%;background:linear-gradient(90deg,#6bcb77,#2fbf71)}.hmprog p{margin:4px 0;font-weight:700;color:#556}
+.hmhow{max-width:640px;margin:12px auto;background:#fff;border-radius:18px;padding:10px 16px;box-shadow:0 3px 10px rgba(29,43,79,.08)}.hmhow summary{font-weight:900;cursor:pointer;font-size:17px}.hmhow li{margin:4px 0;font-weight:700}
+.shh{margin:16px 0 8px}.shgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.shit{background:#fff;border-radius:22px;padding:12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 4px 0 #e6e9f2}
+.shit img{height:96px;width:100%;object-fit:contain}.shit b{font-size:17px}.shp{font-weight:900;color:#b07800}.shit .pill{width:100%;justify-content:center}
+.shit.own{background:#eefaf1}.shok{color:#1f9d55;font-weight:900}.shno{font-size:14px;font-weight:700;color:#99a}
+.hmbought img{height:140px;object-fit:contain;display:block;margin:0 auto}
+.hmtoast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:90;background:#ffc928;color:#1d2b4f;font-weight:900;font-size:18px;border-radius:18px;padding:8px 16px;box-shadow:0 4px 0 #e0a800,0 8px 20px rgba(0,0,0,.18);animation:hmt 2.3s ease forwards;pointer-events:none}
+@keyframes hmt{0%{opacity:0;transform:translate(-50%,-14px)}12%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+@media(max-width:699px){.tabbar a{flex-direction:column;gap:0;font-size:12px;padding:4px 10px;line-height:1.15}.tabbar a span{font-size:20px}}
 </style>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 </body>

@@ -1019,16 +1019,22 @@ const CLIPS={"أَلِف":["names",0.3,0.5],"بَاء":["names",1.1,0.66],"تَ�
 const SPR={},CLIPS_MISS={};let cur=null,sprOk=false;
 /* على الآيفون والآيباد: يجعل الصوت يعمل حتى لو كان زر الصامت مفعّلاً (iOS 17 فأحدث) */
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
-function ac(){actx=actx||new (window.AudioContext||window.webkitAudioContext)();return actx}
+/* سياق صوت بجودة 22 كيلوهرتز: يكفي للكلام ويقلّل استهلاك الذاكرة للنصف أو أكثر، فما يتقفل التطبيق في الأجهزة الضعيفة */
+function mkAC(){const C=window.AudioContext||window.webkitAudioContext;try{return new C({sampleRate:22050})}catch(e){return new C()}}
+function ac(){actx=actx||mkAC();return actx}
 const SPR_DUR={names:27.48,syl:70.03,words:105.69,phr:85.71,skl:285.44,iml:89.6,lal:78.89,nhw:593.48,spl:257.8}; // إذا كان ملف الصوت قديماً لا يطابق الكود، نستخدم صوت الجهاز بدل كلمة خاطئة
 const LOADP={};
-function loadOne(n,tries=3){if(SPR[n])return Promise.resolve(true);if(LOADP[n])return LOADP[n];LOADP[n]=(async()=>{for(let t=0;t<tries;t++){try{const c=ac();const r=await fetch('sound-'+n+'.mp3?v=70',{cache:t?'reload':'no-cache'});if(!r.ok)throw 0;const b=await r.arrayBuffer();const buf=await new Promise((ok,no)=>c.decodeAudioData(b,ok,no));if(Math.abs(buf.duration-SPR_DUR[n])>1.5){console.warn('stale sprite',n,buf.duration);continue}SPR[n]=buf;sprOk=true;return true}catch(e){await new Promise(r=>setTimeout(r,800))}}delete LOADP[n];return false})();return LOADP[n]}
-async function loadSprites(){for(const n of ['phr','lal','names','words','syl','skl','iml'])await loadOne(n);sprOk=Object.keys(SPR).length>0}
+/* الأصوات الأساسية تبقى، والباقي (القصص والنحو والإملاء…) نخلي منه آخر اثنين بس، والقديم ينحذف من الذاكرة ويرجع يتحمّل وقت الحاجة */
+const SPR_CORE=['phr','lal','names','words','syl','iml'],SPR_LRU=[];
+window.sprDebug=()=>({rate:actx&&actx.sampleRate,keys:Object.keys(SPR),lru:SPR_LRU.slice()});window.sprLoad=n=>loadOne(n);
+function sprKeep(n){if(SPR_CORE.includes(n))return;const i=SPR_LRU.indexOf(n);if(i>=0)SPR_LRU.splice(i,1);SPR_LRU.push(n);while(SPR_LRU.length>2){const o=SPR_LRU.shift();delete SPR[o];delete LOADP[o]}}
+function loadOne(n,tries=3){if(SPR[n])return Promise.resolve(true);if(LOADP[n])return LOADP[n];LOADP[n]=(async()=>{for(let t=0;t<tries;t++){try{const c=ac();const r=await fetch('sound-'+n+'.mp3?v=70',{cache:t?'reload':'no-cache'});if(!r.ok)throw 0;const b=await r.arrayBuffer();const buf=await new Promise((ok,no)=>c.decodeAudioData(b,ok,no));if(Math.abs(buf.duration-SPR_DUR[n])>1.5){console.warn('stale sprite',n,buf.duration);continue}SPR[n]=buf;sprOk=true;sprKeep(n);return true}catch(e){await new Promise(r=>setTimeout(r,800))}}delete LOADP[n];return false})();return LOADP[n]}
+async function loadSprites(){for(const n of SPR_CORE)await loadOne(n);sprOk=Object.keys(SPR).length>0}
 loadSprites();
 /* فتح الصوت على الآيفون والآيباد: أي لمسة في الصفحة تشغّل مقطعاً صامتاً قصيراً فيُفتح الصوت */
 function unlockAudio(){try{const c=ac();if(c.state!=='running')c.resume();const b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0)}catch(e){}
-  if(!sprOk||Object.keys(SPR).length<5)loadSprites()}
-addEventListener('pointerdown',()=>{if(!sprOk||Object.keys(SPR).length<5)loadSprites()},{passive:true});
+  if(!sprOk||Object.keys(SPR).length<SPR_CORE.length)loadSprites()}
+addEventListener('pointerdown',()=>{if(!sprOk||Object.keys(SPR).length<SPR_CORE.length)loadSprites()},{passive:true});
 ['touchend','click','keydown'].forEach(ev=>addEventListener(ev,unlockAudio,{capture:true,passive:true}));
 function stopAll(){token++;try{synth&&synth.cancel()}catch(e){}try{cur&&cur.stop()}catch(e){}cur=null}
 const FEM={"أَحْسَنْت!": "أَحْسَنْتِ!", "مُمْتَاز!": "مُمْتَازَة!", "رَائِع!": "رَائِعَة!", "بَطَل!": "بَطَلَة!", "أَنْتَ نَجْم!": "أَنْتِ نَجْمَة!", "حَاوِلْ مَرَّةً أُخْرَى": "حَاوِلِي مَرَّةً أُخْرَى", "أَحْسَنْت! أَكْمَلْتَ المُسْتَوَى، أَنْتَ بَطَل!": "أَحْسَنْتِ! أَكْمَلْتِ المُسْتَوَى، أَنْتِ بَطَلَة!", "أَحْسَنْت! هَيَّا نَلْعَبُ مَرَّةً أُخْرَى": "أَحْسَنْتِ! هَيَّا نَلْعَبُ مَرَّةً أُخْرَى", "مَبْرُوك يَا بَطَل! تَعَلَّمْتَ جَمِيعَ الحُرُوفِ العَرَبِيَّة": "مَبْرُوك يَا بَطَلَة! تَعَلَّمْتِ جَمِيعَ الحُرُوفِ العَرَبِيَّة", "أَحْسَنْت! أَكْمَلْتَ الوَاجِب": "أَحْسَنْتِ! أَكْمَلْتِ الوَاجِب", "أَحْسَنْت! أَنْتَ بَطَل!": "أَحْسَنْتِ! أَنْتِ بَطَلَة!", "اسْمَعْ، وَاخْتَرِ الحَرْف": "اسْمَعِي، وَاخْتَارِي الحَرْف", "اسْمَعْ، وَاخْتَرِ الصَّوْت": "اسْمَعِي، وَاخْتَارِي الصَّوْت", "اسْمَعِ الكَلِمَة، وَاخْتَرْ صُورَتَهَا": "اسْمَعِي الكَلِمَة، وَاخْتَارِي صُورَتَهَا"};
@@ -1047,13 +1053,13 @@ function say(parts,done){
   setTimeout(next,90);
 }
 function tone(kind){
-  if(muted)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume();
+  if(muted)return;try{actx=actx||mkAC();actx.resume&&actx.resume();
   const seq=kind==='good'?[523,659,784]:kind==='win'?[523,659,784,1047,1319]:[392,330];
   seq.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type=kind==='try'?'sine':'triangle';o.frequency.value=f;const t=actx.currentTime+i*.12;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.32)})}catch(e){}
 }
 
 /* ============ أصوات تفاعلية عند الضغط (قسم الطفل فقط) ============ */
-function tap(kind){if(muted||ROLE!=='kid')return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume();
+function tap(kind){if(muted||ROLE!=='kid')return;try{actx=actx||mkAC();actx.resume&&actx.resume();
   const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();o.type='sine';
   const big=kind==='pop',f0=big?380:700,f1=big?980:1150,d=big?.13:.07;
   o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d*.8);
@@ -1272,14 +1278,14 @@ var HM_ALL_OPEN=false; /* للتجربة فقط: يفتح كل الغرف */
 var HM_ROOMS=[{id:'bed',t:'غرفة النوم',ic:'🛏️',img:'h-room1.jpg'},{id:'liv',t:'الصالة',ic:'🛋️',img:'h-room2.jpg'},{id:'kit',t:'المطبخ',ic:'🍳',img:'h-room3.jpg'},{id:'gard',t:'الحديقة',ic:'🌳',img:'h-room4.jpg'}];
 /* r: الغرفة، p: السعر بالنجوم، w: العرض، x,y: المكان الأول (y = أسفل القطعة٪)، wall: على الجدار، flat: على الأرض، need: لازم لتكتمل الغرفة، free: بدون اشتراك */
 var HM_IT=[
- {r:'bed',id:'bed',t:'سرير',p:40,w:36,x:76,y:74,need:1,free:1},{r:'bed',id:'rug',t:'سجادة',p:15,w:38,x:46,y:84,need:1,free:1,flat:1},
- {r:'bed',id:'shelf',t:'مكتبة',p:30,w:19,x:13,y:60,need:1,free:1},{r:'bed',id:'desk',t:'مكتب وكرسي',p:30,w:26,x:36,y:66,need:1,free:1},
- {r:'bed',id:'chest',t:'صندوق الألعاب',p:25,w:20,x:62,y:86,need:1,free:1},{r:'bed',id:'lamp',t:'لمبة',p:15,w:8,x:92,y:63,need:1,free:1},
- {r:'bed',id:'plant',t:'نبتة',p:10,w:14,x:7,y:85,need:1,free:1},{r:'bed',id:'wardrobe',t:'دولاب',p:35,w:19,x:57,y:50,need:1,free:1},
- {r:'bed',id:'bean',t:'كرسي بين باق',p:20,w:21,x:25,y:86,need:1,free:1},
- {r:'bed',id:'pic',t:'لوحة',p:15,w:15,x:28,y:30,wall:1,free:1},{r:'bed',id:'ball',t:'كرة',p:8,w:9,x:84,y:87,free:1},{r:'bed',id:'teddy',t:'دبدوب',p:20,w:11,x:72,y:85,free:1},
- {r:'bed',id:'clock',t:'ساعة',p:15,w:10,x:88,y:22,wall:1},{r:'bed',id:'rocket',t:'صاروخ',p:25,w:9,x:16,y:87},{r:'bed',id:'globe',t:'مجسم الأرض',p:25,w:9,x:40,y:52},
- {r:'bed',id:'tent',t:'خيمة',p:45,w:25,x:50,y:72},{r:'bed',id:'fish',t:'حوض سمك',p:50,w:13,x:30,y:52},{r:'bed',id:'cat',t:'قطة',p:60,w:17,x:56,y:78},
+ {r:'bed',id:'bed',t:'سرير',p:40,w:36,x:72,y:73,need:1,free:1},{r:'bed',id:'rug',t:'سجادة',p:15,w:38,x:44,y:86,need:1,free:1,flat:1},
+ {r:'bed',id:'shelf',t:'مكتبة',p:30,w:19,x:88,y:50,need:1,free:1},{r:'bed',id:'desk',t:'مكتب وكرسي',p:30,w:26,x:28,y:66,need:1,free:1},
+ {r:'bed',id:'chest',t:'صندوق الألعاب',p:25,w:20,x:88,y:88,need:1,free:1},{r:'bed',id:'lamp',t:'لمبة',p:15,w:8,x:95,y:64,need:1,free:1},
+ {r:'bed',id:'plant',t:'نبتة',p:10,w:14,x:4,y:66,need:1,free:1},{r:'bed',id:'wardrobe',t:'دولاب',p:35,w:19,x:12,y:50,need:1,free:1},
+ {r:'bed',id:'bean',t:'كرسي بين باق',p:20,w:21,x:16,y:91,need:1,free:1},
+ {r:'bed',id:'pic',t:'لوحة',p:15,w:15,x:34,y:26,wall:1,free:1},{r:'bed',id:'ball',t:'كرة',p:8,w:9,x:84,y:87,free:1},{r:'bed',id:'teddy',t:'دبدوب',p:20,w:11,x:38,y:85,free:1},
+ {r:'bed',id:'clock',t:'ساعة',p:15,w:10,x:70,y:22,wall:1},{r:'bed',id:'rocket',t:'صاروخ',p:25,w:9,x:16,y:87},{r:'bed',id:'globe',t:'مجسم الأرض',p:25,w:9,x:40,y:52},
+ {r:'bed',id:'tent',t:'خيمة',p:45,w:25,x:50,y:72},{r:'bed',id:'fish',t:'حوض سمك',p:50,w:13,x:30,y:52},{r:'bed',id:'cat',t:'قطة',p:60,w:17,x:56,y:88},
  {r:'liv',id:'sofa',t:'كنبة',p:50,w:40,x:50,y:60,need:1},{r:'liv',id:'arug',t:'زولية',p:30,w:46,x:50,y:80,need:1,flat:1},
  {r:'liv',id:'ctable',t:'طاولة قهوة',p:25,w:24,x:50,y:78,need:1},{r:'liv',id:'tv',t:'تلفزيون',p:45,w:28,x:72,y:50,need:1},
  {r:'liv',id:'chair',t:'كرسي',p:30,w:19,x:15,y:76,need:1},{r:'liv',id:'palm',t:'نخلة داخلية',p:20,w:15,x:90,y:72,need:1},
@@ -1297,7 +1303,7 @@ var HM_IT=[
  {r:'gard',id:'pool',t:'مسبح أطفال',p:40,w:22,x:15,y:88,need:1,flat:1}];
 function hmGet(){let d;try{d=JSON.parse(localStorage.getItem(HM_K)||'null')}catch(e){}return Object.assign({bonus:20,spent:0,own:[],pos:{},day:'',room:'bed'},d||{})}
 function hmSet(d){try{localStorage.setItem(HM_K,JSON.stringify(d))}catch(e){}}
-function hmBal(d){d=d||hmGet();return Math.max(0,(P.stars||0)+d.bonus-d.spent)}
+function hmBal(d){d=d||hmGet();if(HM_ALL_OPEN&&!d.tst){d.tst=1;d.bonus=(d.bonus||0)+2000;try{localStorage.setItem(HM_K,JSON.stringify(d))}catch(e){}}return Math.max(0,(P.stars||0)+d.bonus-d.spent)}
 function hmSub(){return HM_ALL_OPEN||(typeof kidAll==='function'&&kidAll())}
 function hmToast(n,why){try{const t=document.createElement('div');t.className='hmtoast';t.textContent=typeof n==='number'?`+${n} ⭐ ${why||''}`:n;document.body.appendChild(t);setTimeout(()=>t.remove(),2300)}catch(e){}}
 function hmEarn(n,why){if(typeof ROLE!=='undefined'&&ROLE!=='kid')return;const d=hmGet();d.bonus+=n;hmSet(d);hmToast(n,why);try{updStars()}catch(e){}}
@@ -1307,16 +1313,36 @@ function hmOnEvent(e){e=String(e);
   else if(/^مغامرات-مرحلة-/.test(e))hmEarn(12,'مرحلة مغامرات');
   else if(/^أكمل-/.test(e))hmEarn(2,'لعبة')}
 function hmDaily(){const d=hmGet(),t=new Date(),k=t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate();if(d.day===k)return;d.day=k;const first=!d.seen;d.seen=1;hmSet(d);if(!first)hmEarn(5,'هدية لالي اليومية 🎁')}
+/* تحميل الصور الجانبية لما يفتح بيتي بس */
+function hmPreSide(){if(hmPreSide.d)return;hmPreSide.d=1;Object.keys(HM_SIDE).forEach(k=>{const im=new Image();im.src=`h-${k}-s.png`;if(HM_BACK[k]){const j=new Image();j.src=`h-${k}-b.png`}})}
 function hmName(){return (typeof KID!=='undefined'&&KID.name)?KID.name:''}
 function hmNeed(r){return HM_IT.filter(i=>i.r===r&&i.need)}
 function hmDone(d,r){return hmNeed(r).every(i=>d.own.includes(i.id))}
 /* هل الغرفة مفتوحة؟ يرجع '' أو سبب القفل */
 function hmLock(d,k){if(k===0||HM_ALL_OPEN)return '';if(!hmSub())return 'sub';if(!hmDone(d,HM_ROOMS[k-1].id))return 'prev';return ''}
+/* القطع اللي لها صورة جانبية: تلف وتلصق على الجدار اليسار أو اليمين (f: اتجاه وجه الصورة الجانبية) */
+var HM_SIDE={bed:'R',shelf:'R',desk:'R',chest:'R',wardrobe:'R',sofa:'R',tv:'R',chair:'R',bcase:'R',counter:'R',fridge:'R',stove:'R',micro:'R'};
+/* الاتجاهات: قدّام ← يمين ← ورا ← يسار (الطفل يضغط على القطعة فتلف) */
+/* نسبة عرض كل اتجاه لعرض الصورة الأمامية، علشان يبقى طول القطعة نفسه وهي تلف */
+var HM_AR={"bed": {"s": 1.504, "b": 1.605}, "shelf": {"s": 0.586, "b": 1.275}, "desk": {"s": 0.813, "b": 1.569}, "chest": {"s": 0.862, "b": 1.271}, "wardrobe": {"s": 0.596, "b": 1.096}, "sofa": {"s": 0.446, "b": 0.958}, "tv": {"s": 0.31, "b": 0.875}, "chair": {"s": 0.909, "b": 1.251}, "bcase": {"s": 0.612, "b": 1.251}, "counter": {"s": 0.461, "b": 0.881}, "fridge": {"s": 0.933, "b": 1.245}, "stove": {"s": 0.808, "b": 1.123}, "micro": {"s": 0.819}};
+function hmK(id,rot){const ds=hmDirs(id),o=ds[(rot||0)%ds.length];return o==='s'||o==='r'||o==='l'?((HM_AR[id]||{}).s||1):1}
+var HM_BACK={bed:1,shelf:1,desk:1,chest:1,wardrobe:1,sofa:1,tv:1,chair:1,bcase:1,counter:1,fridge:1,stove:1};
+function hmDirs(id){if(!HM_SIDE[id])return ['f'];return HM_BACK[id]?['f','r','b','l']:['f','r','l']}
+function hmVar(id,rot){const ds=hmDirs(id),o=ds[(rot||0)%ds.length],f=HM_SIDE[id];
+  if(o==='f')return {src:`h-${id}.png`,mir:0};if(o==='b')return {src:`h-${id}-b.png`,mir:0};
+  return {src:`h-${id}-s.png`,mir:((o==='r')===(f==='R'))?0:1}}
+function hmTurn(t){const id=t.dataset.hm;if(!HM_SIDE[id])return;const d=hmGet();d.rot=d.rot||{};const n=((d.rot[id]||0)+1)%hmDirs(id).length;d.rot[id]=n;hmSet(d);
+  const v=hmVar(id,n),m0=t.classList.contains('mir')?-1:1,m1=v.mir?-1:1,T='translate(-50%,-100%) ';
+  const pre=new Image();pre.src=v.src;
+  const a=t.animate([{transform:T+`scaleX(${m0})`},{transform:T+`scaleX(${m0*.04})`}],{duration:140,easing:'ease-in'});
+  a.onfinish=()=>{const it=HM_IT.find(q=>q.id===id),y=parseFloat(t.style.top),sc=it.wall?1:.55+.45*(y/100);t.style.width=`calc(var(--hmu) * ${(it.w*sc*hmK(id,n)).toFixed(2)} / 100)`;t.src=v.src;t.classList.toggle('mir',!!v.mir);t.animate([{transform:T+`scaleX(${m1*.04})`},{transform:T+`scaleX(${m1})`}],{duration:170,easing:'ease-out'})};
+  typeof tap==='function'&&tap()}
 function hmRoomHTML(d,R){
   const its=HM_IT.filter(i=>i.r===R.id&&d.own.includes(i.id)).map(i=>{const p=d.pos[i.id]||[i.x,i.y],s=i.wall?1:.55+.45*(p[1]/100);
-    return `<img class="hmit${i.flat?' flat':''}${i.wall?' wall':''}" data-hm="${i.id}" src="h-${i.id}.png" alt="${i.t}" draggable="false" style="left:${p[0]}%;top:${p[1]}%;width:calc(var(--hmu) * ${(i.w*s).toFixed(2)} / 100);z-index:${i.flat?1:i.wall?2:Math.round(p[1])+5}">`}).join('');
+    const v=hmVar(i.id,(d.rot||{})[i.id]);return `<img class="hmit${i.flat?' flat':''}${i.wall?' wall':''}${v.mir?' mir':''}" data-hm="${i.id}" src="${v.src}" alt="${i.t}" draggable="false" style="left:${p[0]}%;top:${p[1]}%;width:calc(var(--hmu) * ${(i.w*s*hmK(i.id,(d.rot||{})[i.id])).toFixed(2)} / 100);z-index:${i.flat?1:i.wall?2:Math.round(p[1])+5}">`}).join('');
   return `<div class="hmroom" id="hmroom" style="background-image:url(${R.img})">${its}</div>`}
-function hmPage(){hmDaily();const d=hmGet();let k=Math.max(0,HM_ROOMS.findIndex(r=>r.id===d.room));if(hmLock(d,k))k=0;const R=HM_ROOMS[k],need=hmNeed(R.id),got=need.filter(i=>d.own.includes(i.id)).length,done=got>=need.length,nm=hmName(),own=HM_IT.some(i=>i.r===R.id&&d.own.includes(i.id));
+function hmPage(){hmPreSide();const r=hmPage0.apply(this,arguments);try{const d=hmGet();if(!d.turnHint&&HM_IT.some(i=>HM_SIDE[i.id]&&d.own.includes(i.id))){d.turnHint=1;hmSet(d);const h=document.createElement('div');h.className='hmhint';h.textContent='👆 اضغط على القطعة علشان تلفها، واسحبها علشان تحركها';document.body.appendChild(h);setTimeout(()=>h.remove(),4200)}}catch(e){}return r}
+function hmPage0(){hmDaily();const d=hmGet();let k=Math.max(0,HM_ROOMS.findIndex(r=>r.id===d.room));if(hmLock(d,k))k=0;const R=HM_ROOMS[k],need=hmNeed(R.id),got=need.filter(i=>d.own.includes(i.id)).length,done=got>=need.length,nm=hmName(),own=HM_IT.some(i=>i.r===R.id&&d.own.includes(i.id));
   const nx=HM_ROOMS[k+1];
   const msg=done?`🎉 ${typeof gx==='function'?gx('كمّلت ','كمّلتي ')+R.t+'!':'كمّلت '+R.t+'!'}${nx?' انتقل إلى '+nx.t+' '+nx.ic:' بيتك صار كامل 🏡'}`:!own?`اجمع النجوم ⭐ واشترِ أول قطعة ل${R.t}`:`اجمع النجوم ⭐ لتكمل بيتك · ${got} من ${need.length}`;
   app.innerHTML=`<div class="hmfull"><div class="hmstage">${hmRoomHTML(d,R)}</div>
@@ -1324,11 +1350,11 @@ function hmPage(){hmDaily();const d=hmGet();let k=Math.max(0,HM_ROOMS.findIndex(
    <div class="hmtabs">${HM_ROOMS.map((r,i)=>{const l=hmLock(d,i);return `<button data-hmroom="${i}" class="${i===k?'on':''}${l?' lk':''}">${r.ic}<span>${r.t}</span>${l?'<i>🔒</i>':hmDone(d,r.id)?'<i>✓</i>':''}</button>`}).join('')}</div>
    <a class="hmmsg${done?' ok':''}" href="${done&&nx?'#bayti':'#shop'}" ${done&&nx?`data-hmroom="${k+1}"`:''}>${msg}${done?'':' <i>🛍️</i>'}</a></div>`;
   hmDrag();try{updStars()}catch(e){}}
-function hmDrag(){const room=document.getElementById('hmroom');if(!room)return;let cur=null,ox=0,oy=0;
-  room.addEventListener('pointerdown',e=>{const t=e.target.closest('.hmit');if(!t)return;e.preventDefault();cur=t;t.setPointerCapture(e.pointerId);const r=room.getBoundingClientRect(),l=parseFloat(t.style.left),tp=parseFloat(t.style.top);ox=(e.clientX-r.left)/r.width*100-l;oy=(e.clientY-r.top)/r.height*100-tp;t.classList.add('drag')});
-  room.addEventListener('pointermove',e=>{if(!cur)return;const r=room.getBoundingClientRect(),it=HM_IT.find(i=>i.id===cur.dataset.hm);let x=(e.clientX-r.left)/r.width*100-ox,y=(e.clientY-r.top)/r.height*100-oy;
-    x=Math.max(2,Math.min(98,x));y=Math.max(it.wall?12:42,Math.min(it.wall?40:88,y));cur.style.left=x+'%';cur.style.top=y+'%';if(!it.wall){const s=.55+.45*(y/100);cur.style.width=`calc(var(--hmu) * ${(it.w*s).toFixed(2)} / 100)`;if(!it.flat)cur.style.zIndex=Math.round(y)+5}});
-  const end=()=>{if(!cur)return;const d=hmGet();d.pos[cur.dataset.hm]=[+parseFloat(cur.style.left).toFixed(1),+parseFloat(cur.style.top).toFixed(1)];hmSet(d);cur.classList.remove('drag');cur=null;typeof tap==='function'&&tap()};
+function hmDrag(){const room=document.getElementById('hmroom');if(!room)return;let cur=null,ox=0,oy=0,sx=0,sy=0,st=0,mv=0;
+  room.addEventListener('pointerdown',e=>{const t=e.target.closest('.hmit');if(!t)return;e.preventDefault();cur=t;t.setPointerCapture(e.pointerId);const r=room.getBoundingClientRect(),l=parseFloat(t.style.left),tp=parseFloat(t.style.top);ox=(e.clientX-r.left)/r.width*100-l;oy=(e.clientY-r.top)/r.height*100-tp;sx=e.clientX;sy=e.clientY;st=Date.now();mv=0;t.classList.add('drag')});
+  room.addEventListener('pointermove',e=>{if(!cur)return;if(!mv&&Math.hypot(e.clientX-sx,e.clientY-sy)<8)return;mv=1;const r=room.getBoundingClientRect(),it=HM_IT.find(i=>i.id===cur.dataset.hm);let x=(e.clientX-r.left)/r.width*100-ox,y=(e.clientY-r.top)/r.height*100-oy;
+    x=Math.max(2,Math.min(98,x));y=Math.max(it.wall?12:42,Math.min(it.wall?40:88,y));cur.style.left=x+'%';cur.style.top=y+'%';if(!it.wall){const s=.55+.45*(y/100);cur.style.width=`calc(var(--hmu) * ${(it.w*s*hmK(it.id,(hmGet().rot||{})[it.id])).toFixed(2)} / 100)`;if(!it.flat)cur.style.zIndex=Math.round(y)+5}});
+  const end=()=>{if(!cur)return;if(!mv&&Date.now()-st<500){cur.classList.remove('drag');const t=cur;cur=null;hmTurn(t);return}const d=hmGet();d.pos[cur.dataset.hm]=[+parseFloat(cur.style.left).toFixed(1),+parseFloat(cur.style.top).toFixed(1)];hmSet(d);cur.classList.remove('drag');cur=null;typeof tap==='function'&&tap()};
   room.addEventListener('pointerup',end);room.addEventListener('pointercancel',end)}
 function shopPage(){hmDaily();const d=hmGet(),b=hmBal(d),sub=hmSub();
   const card=(i,rl)=>{const own=d.own.includes(i.id),lock=rl||(!i.free&&!sub);
@@ -3839,7 +3865,7 @@ function curLetter(){const m=location.hash.match(/^#letter-(\d+)$/);return m?+m[
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   if(!audioUnlocked&&synth&&!muted){audioUnlocked=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth.speak(u)}catch(_){}}
-  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(_){}
+  try{actx=actx||mkAC();actx.resume&&actx.resume()}catch(_){}
   const a=b.dataset.act,i=curLetter(),x=L[i];
   if(a==='hello'||a==='lali'){try{localStorage.setItem('huroofi-lalitap','1')}catch(e){}document.querySelector('.tapme')?.remove()}
   if(a==='hello'){say(['أَهْلًا! أَنَا لَالِي','هَيَّا نَتَعَلَّمُ الحُرُوفَ مَعًا']);const o=b.closest('.h2owl');if(o){o.classList.remove('wave');void o.offsetWidth;o.classList.add('wave')}}
@@ -4382,7 +4408,7 @@ function funHub(){
 /* ---------- ٤. تذكّر التسلسل ---------- */
 var SIM_P=[{c:'#ff4d4d',f:330,s:'●'},{c:'#4d96ff',f:440,s:'■'},{c:'#ffd93d',f:554,s:'▲'},{c:'#22c07a',f:659,s:'★'}];
 var SMG=null;
-function simTone(f,d){if(muted)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+function simTone(f,d){if(muted)return;try{actx=actx||mkAC();const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
 function funSimon(){funStop();SMG=null;
   app.innerHTML=funBack()+`<div class="card" style="text-align:center"><h2 style="margin:0">🧠 تذكّر التسلسل</h2>
    <p id="simmsg" class="simmsg">${gx('شوف الألوان وهي تضوي، وبعدها أعدها بنفس الترتيب','شوفي الألوان وهي تضوي، وبعدها أعيديها بنفس الترتيب')}</p>
@@ -4510,7 +4536,7 @@ var ST_FOOD=[
 function storyPlay(id){if(!STORY_DATA[id]){location.hash='story';return}
   const st=STORIES.find(s=>s.id===id);if(!st.free&&!kidAll()){location.hash='story';return}
   STG=null;ctPlay(id)}
-function stFanfare(){if(muted)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const x=actx,t0=x.currentTime;
+function stFanfare(){if(muted)return;try{actx=actx||mkAC();const x=actx,t0=x.currentTime;
   for(let i=0;i<10;i++){const o=x.createOscillator(),g=x.createGain();o.type='square';o.frequency.value=110+i*6;const t=t0+i*.07;g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.001,t+.06);o.connect(g).connect(x.destination);o.start(t);o.stop(t+.07)}
   [523,659,784,1047].forEach((f,i)=>{const o=x.createOscillator(),g=x.createGain();o.type='triangle';o.frequency.value=f;const t=t0+.8+i*.13;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.2,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+(i===3?.7:.25));o.connect(g).connect(x.destination);o.start(t);o.stop(t+.8)})}catch(e){}}
 function stLine(s){return typeof s.t==='function'?s.t():s.t}
@@ -5284,6 +5310,9 @@ body:has(.hmfull) header.top{display:none}
 .hmroom{position:relative;width:min(100%,640px);aspect-ratio:1;margin:0 auto;border-radius:24px;overflow:hidden;background:center/cover no-repeat;box-shadow:0 8px 24px rgba(29,43,79,.18);touch-action:none;user-select:none;-webkit-user-select:none}
 .hmit{position:absolute;transform:translate(-50%,-100%);touch-action:none;cursor:grab;filter:drop-shadow(0 8px 6px rgba(0,0,0,.22));transition:filter .15s}
 .hmit.flat{transform:translate(-50%,-60%);filter:none}.hmit.wall{transform:translate(-50%,-50%);filter:drop-shadow(0 3px 4px rgba(0,0,0,.18))}
+.hmhint{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:9999;background:#1d2b4f;color:#fff;font-weight:800;padding:12px 18px;border-radius:18px;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.3);animation:hmh 4.2s both;max-width:88vw;text-align:center}
+@keyframes hmh{0%{opacity:0;transform:translate(-50%,-10px)}8%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+.hmit.mir{transform:translate(-50%,-100%) scaleX(-1)}
 .hmit.drag{cursor:grabbing;filter:drop-shadow(0 16px 10px rgba(0,0,0,.3)) brightness(1.05)}
 .hmempty{position:absolute;left:50%;top:62%;transform:translate(-50%,-50%);background:rgba(255,255,255,.9);border-radius:20px;padding:14px 18px;text-align:center;font-weight:800;font-size:18px;color:#1d2b4f}
 .hmprog{max-width:640px;margin:12px auto 0;text-align:center}.hmprog b{font-size:18px}.hmprog .pbar{display:block;height:12px;background:#eef1f7;border-radius:8px;margin:8px 0;overflow:hidden}.hmprog .pbar em{display:block;height:100%;background:linear-gradient(90deg,#6bcb77,#2fbf71)}.hmprog p{margin:4px 0;font-weight:700;color:#556}

@@ -1325,7 +1325,7 @@ var HM_SIDE={bed:'R',shelf:'R',desk:'R',chest:'R',wardrobe:'R',sofa:'R',tv:'R',c
 /* الاتجاهات: قدّام ← يمين ← ورا ← يسار (الطفل يضغط على القطعة فتلف) */
 /* نسبة عرض كل اتجاه لعرض الصورة الأمامية، علشان يبقى طول القطعة نفسه وهي تلف */
 var HM_AR={"bed": {"s": 1.504, "b": 1.605}, "shelf": {"s": 0.586, "b": 1.275}, "desk": {"s": 0.813, "b": 1.569}, "chest": {"s": 0.862, "b": 1.271}, "wardrobe": {"s": 0.596, "b": 1.096}, "sofa": {"s": 0.446, "b": 0.958}, "tv": {"s": 0.31, "b": 0.875}, "chair": {"s": 0.909, "b": 1.251}, "bcase": {"s": 0.612, "b": 1.251}, "counter": {"s": 0.461, "b": 0.881}, "fridge": {"s": 0.933, "b": 1.245}, "stove": {"s": 0.808, "b": 1.123}, "micro": {"s": 0.819}};
-function hmK(id,rot){const ds=hmDirs(id),o=ds[(rot||0)%ds.length];return o==='s'||o==='r'||o==='l'?((HM_AR[id]||{}).s||1):1}
+function hmK(id,rot){const ds=hmDirs(id),o=ds[(rot||0)%ds.length];return o==='s'||o==='r'||o==='l'?((HM_AR[id]||{}).s||1)*.85:1}
 var HM_BACK={bed:1,shelf:1,desk:1,chest:1,wardrobe:1,sofa:1,tv:1,chair:1,bcase:1,counter:1,fridge:1,stove:1};
 function hmDirs(id){if(!HM_SIDE[id])return ['f'];return HM_BACK[id]?['f','r','b','l']:['f','r','l']}
 function hmVar(id,rot){const ds=hmDirs(id),o=ds[(rot||0)%ds.length],f=HM_SIDE[id];
@@ -1341,15 +1341,31 @@ function hmRoomHTML(d,R){
   const its=HM_IT.filter(i=>i.r===R.id&&d.own.includes(i.id)).map(i=>{const p=d.pos[i.id]||[i.x,i.y],s=i.wall?1:.55+.45*(p[1]/100);
     const v=hmVar(i.id,(d.rot||{})[i.id]);return `<img class="hmit${i.flat?' flat':''}${i.wall?' wall':''}${v.mir?' mir':''}" data-hm="${i.id}" src="${v.src}" alt="${i.t}" draggable="false" style="left:${p[0]}%;top:${p[1]}%;width:calc(var(--hmu) * ${(i.w*s*hmK(i.id,(d.rot||{})[i.id])).toFixed(2)} / 100);z-index:${i.flat?1:i.wall?2:Math.round(p[1])+5}">`}).join('');
   return `<div class="hmroom" id="hmroom" style="background-image:url(${R.img})">${its}</div>`}
-function hmPage(){hmPreSide();const r=hmPage0.apply(this,arguments);try{const d=hmGet();if(!d.turnHint&&HM_IT.some(i=>HM_SIDE[i.id]&&d.own.includes(i.id))){d.turnHint=1;hmSet(d);const h=document.createElement('div');h.className='hmhint';h.textContent='👆 اضغط على القطعة علشان تلفها، واسحبها علشان تحركها';document.body.appendChild(h);setTimeout(()=>h.remove(),4200)}}catch(e){}return r}
+function hmPage(){hmPreSide();const r=hmPage0.apply(this,arguments);try{const d=hmGet();if(!d.turnHint&&HM_IT.some(i=>HM_SIDE[i.id]&&d.own.includes(i.id))){d.turnHint=1;hmSet(d);const h=document.createElement('div');h.className='hmhint';h.textContent=innerWidth>innerHeight?'👆 اضغط على القطعة علشان تلفها، واسحبها علشان تحركها، واسحب الغرفة فوق وتحت':'👆 اضغط على القطعة علشان تلفها، واسحبها علشان تحركها';document.body.appendChild(h);setTimeout(()=>h.remove(),4200)}}catch(e){}return r}
 function hmPage0(){hmDaily();const d=hmGet();let k=Math.max(0,HM_ROOMS.findIndex(r=>r.id===d.room));if(hmLock(d,k))k=0;const R=HM_ROOMS[k],need=hmNeed(R.id),got=need.filter(i=>d.own.includes(i.id)).length,done=got>=need.length,nm=hmName(),own=HM_IT.some(i=>i.r===R.id&&d.own.includes(i.id));
   const nx=HM_ROOMS[k+1];
   const msg=done?`🎉 ${typeof gx==='function'?gx('كمّلت ','كمّلتي ')+R.t+'!':'كمّلت '+R.t+'!'}${nx?' انتقل إلى '+nx.t+' '+nx.ic:' بيتك صار كامل 🏡'}`:!own?`اجمع النجوم ⭐ واشترِ أول قطعة ل${R.t}`:`اجمع النجوم ⭐ لتكمل بيتك · ${got} من ${need.length}`;
   app.innerHTML=`<div class="hmfull"><div class="hmstage">${hmRoomHTML(d,R)}</div>
    <div class="hmbar"><span class="hmname">🏠 ${nm?'بيت '+esc(nm):'بيتي'}</span><span class="hmbal">⭐ ${hmBal(d)}</span></div>
    <div class="hmtabs">${HM_ROOMS.map((r,i)=>{const l=hmLock(d,i);return `<button data-hmroom="${i}" class="${i===k?'on':''}${l?' lk':''}">${r.ic}<span>${r.t}</span>${l?'<i>🔒</i>':hmDone(d,r.id)?'<i>✓</i>':''}</button>`}).join('')}</div>
-   <a class="hmmsg${done?' ok':''}" href="${done&&nx?'#bayti':'#shop'}" ${done&&nx?`data-hmroom="${k+1}"`:''}>${msg}${done?'':' <i>🛍️</i>'}</a></div>`;
-  hmDrag();try{updStars()}catch(e){}}
+   <a class="hmmsg${done?' ok':''}" href="${done&&nx?'#bayti':'#shop'}" ${done&&nx?`data-hmroom="${k+1}"`:''}>${msg}${done?'':' <i>🛍️</i>'}</a><button class="hmshow" aria-label="إظهار الأزرار">☰</button></div>`;
+  hmDrag();hmAuto();try{updStars()}catch(e){}}
+/* الأشرطة فوق وتحت تختفي بعد ٣ ثواني علشان تبان الغرفة كاملة، وتطلع إذا ضغط على مكان فاضي أو على زر ☰ */
+function hmClean(on){const f=document.querySelector('.hmfull');if(!f)return;f.classList.toggle('clean',on);document.body.classList.toggle('hmclean',on);clearTimeout(hmClean.t);if(!on)hmClean.t=setTimeout(()=>hmClean(true),3500)}
+function hmAuto(){const f=document.querySelector('.hmfull');if(!f)return;hmClean(false);
+  f.querySelector('.hmshow').addEventListener('click',e=>{e.stopPropagation();hmClean(false)});
+  const st=f.querySelector('.hmstage');
+  const lim=()=>Math.min(0,innerHeight-st.offsetHeight),land=()=>innerWidth>innerHeight;
+  const setY=y=>{const L=lim();y=Math.max(L,Math.min(0,y));st.style.setProperty('--py',y+'px');hmAuto.fy=L?y/L:.5;return y};
+  if(land())setY(lim()*(hmAuto.fy==null?.5:hmAuto.fy));
+  let pd=null;
+  f.addEventListener('pointerdown',e=>{if(e.target.closest('.hmit'))return hmClean(true);if(e.target.closest('.hmtabs,.hmmsg,.hmbar,.hmshow'))return hmClean(false);
+    pd={y:e.clientY,x:e.clientX,py:parseFloat(st.style.getPropertyValue('--py'))||0,mv:0};});
+  f.addEventListener('pointermove',e=>{if(!pd)return;const dy=e.clientY-pd.y;if(!pd.mv&&Math.abs(dy)<8)return;pd.mv=1;if(land()){st.classList.add('pan');setY(pd.py+dy)}});
+  const up=()=>{if(!pd)return;st.classList.remove('pan');if(!pd.mv){if(f.classList.contains('clean'))hmClean(false);else hmClean(true)}else hmClean(true);pd=null};
+  f.addEventListener('pointerup',up);f.addEventListener('pointercancel',up);
+  if(!hmAuto.rs){hmAuto.rs=1;addEventListener('resize',()=>{const g=document.querySelector('.hmfull .hmstage');if(g&&innerWidth>innerHeight){const L=Math.min(0,innerHeight-g.offsetHeight);g.style.setProperty('--py',(L*(hmAuto.fy==null?.5:hmAuto.fy))+'px')}else if(g)g.style.removeProperty('--py')})}}
+addEventListener('hashchange',()=>{document.body.classList.remove('hmclean');clearTimeout(hmClean.t)});
 function hmDrag(){const room=document.getElementById('hmroom');if(!room)return;let cur=null,ox=0,oy=0,sx=0,sy=0,st=0,mv=0;
   room.addEventListener('pointerdown',e=>{const t=e.target.closest('.hmit');if(!t)return;e.preventDefault();cur=t;t.setPointerCapture(e.pointerId);const r=room.getBoundingClientRect(),l=parseFloat(t.style.left),tp=parseFloat(t.style.top);ox=(e.clientX-r.left)/r.width*100-l;oy=(e.clientY-r.top)/r.height*100-tp;sx=e.clientX;sy=e.clientY;st=Date.now();mv=0;t.classList.add('drag')});
   room.addEventListener('pointermove',e=>{if(!cur)return;if(!mv&&Math.hypot(e.clientX-sx,e.clientY-sy)<8)return;mv=1;const r=room.getBoundingClientRect(),it=HM_IT.find(i=>i.id===cur.dataset.hm);let x=(e.clientX-r.left)/r.width*100-ox,y=(e.clientY-r.top)/r.height*100-oy;
@@ -5310,6 +5326,21 @@ body:has(.hmfull) header.top{display:none}
 .hmroom{position:relative;width:min(100%,640px);aspect-ratio:1;margin:0 auto;border-radius:24px;overflow:hidden;background:center/cover no-repeat;box-shadow:0 8px 24px rgba(29,43,79,.18);touch-action:none;user-select:none;-webkit-user-select:none}
 .hmit{position:absolute;transform:translate(-50%,-100%);touch-action:none;cursor:grab;filter:drop-shadow(0 8px 6px rgba(0,0,0,.22));transition:filter .15s}
 .hmit.flat{transform:translate(-50%,-60%);filter:none}.hmit.wall{transform:translate(-50%,-50%);filter:drop-shadow(0 3px 4px rgba(0,0,0,.18))}
+/* الشاشة العرضية (التابلت): الغرفة تعبّي الشاشة كاملة، والطفل يسحب الغرفة فوق وتحت علشان يشوف الجدار كله والأرض */
+@media (orientation:landscape){
+ .hmfull{--hmu:calc(100vw * .8)}
+ .hmfull .hmstage{inset:auto;left:0;top:var(--py,0px);width:100vw;height:100vw;will-change:top}
+ .hmfull .hmstage.pan{transition:none}
+ .hmfull .hmstage:not(.pan){transition:top .25s ease-out}
+}
+.hmbar,.hmtabs,.hmmsg{transition:opacity .35s,transform .35s}
+.hmfull.clean .hmbar,.hmfull.clean .hmtabs{opacity:0;pointer-events:none!important;transform:translate(-50%,-30px)}
+.hmfull.clean .hmbar{transform:translateY(-30px)}
+.hmfull.clean .hmmsg{opacity:0;pointer-events:none;transform:translate(-50%,30px)}
+body.hmclean .tabbar{opacity:0;pointer-events:none}
+.tabbar{transition:opacity .35s}
+.hmshow{position:absolute;z-index:210;bottom:calc(14px + env(safe-area-inset-bottom));right:14px;width:46px;height:46px;border-radius:50%;border:0;background:rgba(29,43,79,.55);color:#fff;font-size:22px;font-weight:900;opacity:0;pointer-events:none;transition:opacity .35s;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.hmfull.clean .hmshow{opacity:1;pointer-events:auto}
 .hmhint{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:9999;background:#1d2b4f;color:#fff;font-weight:800;padding:12px 18px;border-radius:18px;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.3);animation:hmh 4.2s both;max-width:88vw;text-align:center}
 @keyframes hmh{0%{opacity:0;transform:translate(-50%,-10px)}8%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
 .hmit.mir{transform:translate(-50%,-100%) scaleX(-1)}

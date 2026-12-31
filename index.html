@@ -65,6 +65,16 @@ h1,h2,h3{line-height:1.15;margin:0}
 @keyframes ctdrop{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(min(34vw,30vh));opacity:0}}
 .ctpr.ballpop.roll{transition:left 1.2s cubic-bezier(.3,.7,.4,1),top 1.2s cubic-bezier(.5,0,.6,1.4)}.ctpr.ballpop.roll b{animation:ctbp 1s cubic-bezier(.3,1.6,.5,1) .6s both}.ctpr.ballpop.roll{animation:ctspin 1.2s linear 1}
 @keyframes ctspin{to{rotate:-720deg}}
+.ctload{position:fixed;inset:0;z-index:45;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:linear-gradient(#fff7e0,#ffe2b8)}
+.ctload .ctlo{width:min(34vw,24vh);animation:ctlg .8s ease-in-out infinite alternate}.ctload .ctlo svg{width:100%;height:auto}
+.ctload b{font-size:22px;font-weight:800;color:#7a4a1e}
+.ctload i{width:min(60vw,260px);height:10px;border-radius:9px;background:#fff;overflow:hidden;position:relative}
+.ctload i::after{content:"";position:absolute;inset:0;width:40%;border-radius:9px;background:#ffb84d;animation:ctlbar 1s ease-in-out infinite alternate}
+@keyframes ctlbar{to{transform:translateX(150%)}}
+html.lite .ctstage :not(.ctreal){filter:none!important}
+html.lite .ctstage .ctc img{will-change:auto}
+.tlink,.rolelink{padding:10px 14px;min-height:40px;line-height:20px}.tlink{display:inline-block}.nmlink{display:inline-block;padding:8px 10px;margin:-8px -4px}
+.book em.bkfree{background:#22c07a;color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.15)}
 
 /* ===== رحلة لالي: ألعاب العوالم ===== */
 .a2fs{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;padding:calc(8px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));overflow:hidden}
@@ -117,6 +127,56 @@ h1,h2,h3{line-height:1.15;margin:0}
 .a2shell small{font-size:clamp(13px,2vh,17px);font-weight:800;color:#5b2a45}
 .a2shell.open{animation:a2pop .6s}.a2shell.shake{animation:a2sh .45s}
 @media (max-height:560px){.a2shell{width:80px}.a2shell b{font-size:34px}}
+
+/* ===== شرح مهارات القراءة ===== */
+.sxfs .flstage{gap:18px}
+.sxbig{font-size:clamp(110px,30vw,210px);font-weight:900;color:#1d2b4f;line-height:1.2;animation:sxpop .5s cubic-bezier(.3,1.6,.5,1) both;transition:opacity .5s,transform .5s,filter .5s}
+.sxbig.nn{color:#ff8a3d}.sxbig.alf{color:#22c07a}
+.sxbig.hide,.sxcard.hide,.sxtwo .hide{opacity:0;transform:scale(.4)}
+.sxbig.gone{opacity:.25;filter:blur(1px);text-decoration:line-through;text-decoration-color:#e5484d}
+@keyframes sxpop{from{opacity:0;transform:scale(.3)}}
+.sxrow{display:flex;direction:rtl;align-items:center;gap:6px}
+.sxsnd{font-size:clamp(26px,6vw,40px);font-weight:900;color:#1478d4;background:#fff;border-radius:20px;padding:6px 20px;box-shadow:0 5px 0 rgba(0,0,0,.08);min-height:1.4em;animation:sxpop .4s both}
+.sxtwo{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}.sxtwo span{font-size:clamp(20px,5vw,30px);font-weight:900;padding:8px 18px;border-radius:18px;transition:all .5s}
+.sxtwo .ok{background:#e6f9ec;color:#1b8a44}.sxtwo .no{background:#ffe4e6;color:#c81e3a}
+.sxmorph{color:#ff8a3d;animation:sxpop .6s both,sxwob 1.4s .6s ease-in-out infinite alternate}@keyframes sxwob{to{transform:rotate(-5deg) scale(1.05)}}
+.sxmarks{display:flex;gap:14px;justify-content:center}.sxmarks span{display:flex;flex-direction:column;align-items:center;background:#fff;border-radius:20px;padding:6px 16px;box-shadow:0 5px 0 rgba(0,0,0,.08);animation:sxpop .5s cubic-bezier(.3,1.6,.5,1) both}
+.sxmarks b{font-size:clamp(50px,12vw,80px);line-height:1.3;color:#ff8a3d}.sxmarks small{font-weight:800;color:#555}.sxmarks.big b{color:#22c07a;font-size:clamp(70px,17vw,120px)}
+.sxcards{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.sxcards span{position:relative;display:flex;flex-direction:column;align-items:center;font-size:clamp(56px,14vw,96px);font-weight:900;color:#1d2b4f;background:#fff;border-radius:24px;padding:6px 18px 10px;box-shadow:0 6px 0 rgba(0,0,0,.08);opacity:.35;transition:all .4s}
+.sxcards span small{font-size:15px;color:#666;font-weight:800}.sxcards span.seen{opacity:1}.sxcards span.on{transform:scale(1.1);box-shadow:0 0 0 5px #ffb020,0 6px 0 rgba(0,0,0,.08)}
+.sxcard{display:flex;flex-direction:column;align-items:center;font-size:clamp(60px,16vw,110px);font-weight:900;color:#1d2b4f;background:#fff;border-radius:24px;padding:4px 18px 8px;box-shadow:0 6px 0 rgba(0,0,0,.08);transition:all .6s;touch-action:none;cursor:grab}
+.sxcard small{font-size:15px;color:#666}.sxcard.a{color:#2f9bff}.sxcard.b{color:#9c5cff}
+.sxpush{gap:clamp(40px,14vw,110px);transition:gap .6s}.sxpush.go{gap:0}.sxpush.go .sxcard{transform:scale(.9)}
+.sxdrop{color:#9c5cff;animation:sxdrop .7s cubic-bezier(.3,1.6,.5,1) both}@keyframes sxdrop{from{transform:translateY(-120px) scale(.5);opacity:0}}
+.sxeq{display:flex;direction:rtl;align-items:center;gap:8px;font-weight:900}.sxeq span{font-size:clamp(48px,12vw,84px);background:#fff;border-radius:18px;padding:0 14px;box-shadow:0 5px 0 rgba(0,0,0,.08)}.sxeq b{font-size:36px;color:#888}.sxeq .res{color:#9c5cff;animation:sxpop .6s .6s both}
+.sxroad{position:relative;width:min(92vw,560px);height:clamp(150px,30vh,230px);border-bottom:10px solid #6b7280;background:linear-gradient(transparent 85%,#d1d5db 85%)}
+.sxcar{position:absolute;bottom:0;display:flex;flex-direction:column;align-items:center}.sxcar i{font-style:normal;font-size:clamp(70px,16vw,110px);line-height:1}
+.sxcl{font-size:clamp(54px,13vw,86px);font-weight:900;color:#2f9bff;background:#fff;border-radius:18px;padding:0 12px;line-height:1.3;box-shadow:0 5px 0 rgba(0,0,0,.08)}
+.sxcl.bump{animation:sxpop .4s both}
+.sxcar.drive{animation:sxdrive 3s linear infinite}@keyframes sxdrive{from{right:-30%}to{right:100%}}
+.sxcar.stop{right:30%;animation:sxbrake .5s ease-out}@keyframes sxbrake{0%{transform:translateX(-40px) rotate(-3deg)}100%{transform:none}}
+.sxsign{position:absolute;left:8%;bottom:10px;font-size:clamp(50px,12vw,80px);animation:sxpop .4s both}.sxsign.big{position:static;font-size:clamp(90px,24vw,150px)}
+.sxbar{display:block;height:14px;width:min(18vw,80px);border-radius:10px;background:#22c07a;transition:width 1.2s ease-out}.sxbar.short{width:min(12vw,50px)}.sxbar.long{width:min(60vw,280px)}
+.sxcards span .sxbar{margin-top:6px;width:30px}.sxcards span .sxbar.long{width:min(30vw,150px)}
+.sxtgt{font-size:clamp(110px,30vw,200px);font-weight:900;color:#1d2b4f;background:#fff;border:5px dashed #ffb020;border-radius:30px;min-width:1.3em;line-height:1.3;padding:0 .15em}
+.sxtgt.pop{animation:sxpop .45s cubic-bezier(.3,1.6,.5,1)}
+.sxchips{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.sxchip{display:flex;flex-direction:column;align-items:center;border:0;background:linear-gradient(#fff,#ffe9cc);border-radius:20px;padding:4px 14px 8px;box-shadow:0 5px 0 #e0a35a;cursor:grab;touch-action:none;transition:opacity .3s}
+.sxchip b{font-size:clamp(48px,11vw,72px);line-height:1.2;color:#ff8a3d}.sxchip small{font-weight:800;color:#7a4a1e;font-size:14px}
+.sxchip.drag{z-index:9;box-shadow:0 12px 20px rgba(0,0,0,.25);transition:none}.sxchip.used{opacity:.45}.sxchip.one b{color:#2f9bff}
+.sxband{position:relative;direction:rtl;display:flex;align-items:center;width:min(92vw,560px);height:clamp(130px,24vh,190px);background:#fff;border-radius:30px;box-shadow:0 6px 0 rgba(0,0,0,.08);padding:0 16px}
+.sxbase{font-size:clamp(70px,18vw,120px);font-weight:900;color:#1d2b4f}
+.sxrub{height:16px;width:20px;border-radius:10px;background:#22c07a;transition:width .15s}.sxrub.far{background:linear-gradient(90deg,#22c07a,#ffb020)}
+.sxvw{font-size:clamp(70px,18vw,120px);font-weight:900;color:#22c07a;cursor:grab;touch-action:none;padding:0 10px;animation:sxwob 1s ease-in-out infinite alternate}
+.skhero{display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff;background:linear-gradient(135deg,var(--c),#ff5fa2);border-radius:24px;padding:14px 16px;margin:10px 0;box-shadow:0 6px 0 rgba(0,0,0,.12)}
+.skhero .pl{flex:none;width:58px;height:58px;border-radius:50%;background:#fff;color:var(--c);display:grid;place-items:center;font-size:26px;animation:sxwob 1s ease-in-out infinite alternate}
+.skhero b{font-size:20px;display:block}.skhero small{opacity:.95;font-weight:700}
+@media (max-height:560px){.sxbig{font-size:90px}.sxtgt{font-size:80px}.sxroad{height:140px}.sxband{height:110px}}
+.sxsnd:empty{visibility:hidden}
+.sxmk{width:clamp(70px,17vw,110px);height:auto;display:block}
+.sxmarks b{color:#ff8a3d}.sxchip b{color:#ff8a3d;line-height:0}.sxchip.one b{color:#2f9bff}
+.sxbig .nnc{color:#ff8a3d}.sxbig .alc{color:#22c07a}
 
 /* ===== ألعاب المرح الجديدة ===== */
 .ngtop{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:20px;margin:0 4px 8px;gap:8px}
@@ -1861,7 +1921,7 @@ function finish(){
 function progress(){
   const n=nLearned(),pct=Math.round(n/28*100),m=L.filter((_,i)=>mastered(i)).length,w=L.map((_,i)=>i).filter(weak);
   const C=2*Math.PI*52;
-  app.innerHTML=`<div class="sec-h"><div><h2>${KID.name?'تقدّم '+kn():'تقدّمي'}</h2><p>يُحفظ تلقائياً على هذا الجهاز • <a href="#name" style="color:inherit">✏️ ${KID.name?'تغيير الاسم':'أضف اسمك'}</a></p></div><button class="pill" data-act="reset">بدء من جديد</button></div>
+  app.innerHTML=`<div class="sec-h"><div><h2>${KID.name?'تقدّم '+kn():'تقدّمي'}</h2><p>يُحفظ تلقائياً على هذا الجهاز • <a href="#name" class="nmlink" style="color:inherit">✏️ ${KID.name?'تغيير الاسم':'أضف اسمك'}</a></p></div><button class="pill" data-act="reset">بدء من جديد</button></div>
   <div class="stats">
    <div class="st ring"><svg viewBox="0 0 120 120" aria-label="نسبة الإنجاز ${pct}%"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--line)" stroke-width="14"/><circle cx="60" cy="60" r="52" fill="none" stroke="var(--green)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct/100)}" transform="rotate(-90 60 60)"/><text x="60" y="70" text-anchor="middle" font-size="30" font-weight="800" fill="currentColor">${pct}%</text></svg><div><b>${n} <small style="font-size:26px">من 28</small></b><span>حرفاً تعلّمتها</span></div></div>
    <div class="st"><b style="color:var(--blue)">${28-n}</b><span>حرفاً لم أتعلّمها بعد</span></div>
@@ -2163,14 +2223,14 @@ function wMove(e){if(!W.draw)return;const T=W.tasks[W.task];if(!T||T.t!=='s')ret
   if(W.p>=T.pts.length-2){T.el.style.strokeDashoffset=0;W.draw=false;tone('good');W.task++;W.p=0;document.getElementById('wtrail').setAttribute('points','');wAfter()}}
 function wUp(){if(!W.draw)return;W.draw=false;document.getElementById('wtrail').setAttribute('points','');wHint()}
 function wAfter(){if(W.task<W.tasks.length){wHint();return}
-  wHint();const x=L[W.i];document.getElementById('wmsg').textContent='🌟 أحسنت! كتبت حرف '+x.n.replace(/[\u064B-\u0652]/g,'');
+  wHint();const x=L[W.i];document.getElementById('wmsg').textContent=gx('🌟 أحسنت! كتبت حرف ','🌟 أحسنتِ! كتبتِ حرف ')+x.n.replace(/[\u064B-\u0652]/g,'');
   document.getElementById('wsv').classList.add('wdone');confetti();tone('win');
   P.written=P.written||{};if(!P.written[W.i]){P.written[W.i]=1;P.stars++;updStars()}save();if(hwHas(W.i))hwMark('w'+W.i);
   setTimeout(()=>say(['أَحْسَنْت!',x.n]),300)}
 function wDemo(){if(W.busy)return;W.busy=true;wReset(true);document.getElementById('whint').style.display='none';
-  document.getElementById('wmsg').textContent='👀 انظر: هكذا يُكتب الحرف';let t=0;
+  document.getElementById('wmsg').textContent=gx('👀 انظر: هكذا يُكتب الحرف','👀 انظري: هكذا يُكتب الحرف');let t=0;
   W.tasks.forEach(T=>{setTimeout(()=>{if(T.t==='s'){T.el.style.transition='stroke-dashoffset 1.3s ease-in-out';T.el.style.strokeDashoffset=0}else T.el.classList.add('on')},t);t+=T.t==='s'?1450:450});
-  setTimeout(()=>{W.busy=false;wReset();document.getElementById('wmsg').textContent='دورك الآن! ابدأ من النقطة الخضراء 🟢'},t+900)}
+  setTimeout(()=>{W.busy=false;const m=document.getElementById('wmsg');if(!m)return;wReset();m.textContent=gx('دورك الآن! ابدأ من النقطة الخضراء 🟢','دورك الآن! ابدئي من النقطة الخضراء 🟢')},t+900)}
 function wReset(keep){W.tasks.forEach(T=>{if(T.t==='s'){T.el.style.transition='none';T.el.style.strokeDashoffset=T.len;void T.el.getBoundingClientRect();T.el.style.transition=''}else T.el.classList.remove('on')});
   W.task=0;W.p=0;W.draw=false;const sv=document.getElementById('wsv');sv&&sv.classList.remove('wdone');if(!keep)wHint()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;const a=b.dataset.w;
@@ -3191,7 +3251,7 @@ function skForms(id,i){const c=skB(i);
   if(id==='mad'){const d=i?[c+'َا',c+'ُو',c+'ِي']:['آ','أُو','إِي'];return d.map((x,k)=>({d:x,s:SKP.mad[i*3+k],n:SK[3].names[k]}))}
   return[]}
 P.sk=P.sk||{};
-const skFree=id=>id==='tan'||kidAll();
+const skFree=id=>id==='tan'||kidAll()||(typeof Q_ALL_OPEN!=='undefined'&&Q_ALL_OPEN);
 function skHub(){
   app.innerHTML=`<div class="sec-h"><h2>📖 مهارات القراءة</h2><span class="stars">للصف الأول والثاني</span></div>${kidAll()?'':`<div class="freebar">🎁 المجاني: التنوين <button class="paysm" data-act="pay">🔓 افتح كل شيء${LAUNCH_PRICE?' بـ'+LAUNCH_PRICE+' ريال':''}</button></div>`}
   <div class="skgrid">${SK.map(s=>`<a class="skc${skFree(s.id)?'':' lockd'}" href="#sk-${s.id}" style="--c:${s.col}">${skFree(s.id)?'':'<span class="sklk">🔒</span>'}<i>${s.ic}</i><b>${s.t}</b><small>${s.id==='mix'?'خمسة أنواع في لعبة واحدة':'شرح، وأمثلة مسموعة، ولعبة'}</small>${P.sk[s.id]!=null?`<em>⭐ ${P.sk[s.id]} من ${QN}</em>`:''}</a>`).join('')}</div>`}
@@ -3201,12 +3261,13 @@ function skPage(id,i){const s=SK.find(x=>x.id===id);if(!s){location.hash='skills
   const min=id==='sha'?1:0;i=Math.min(27,Math.max(min,isNaN(i)?min:i));const f=skForms(id,i);
   app.innerHTML=`<div class="sec-h"><a class="pill" href="#skills" style="text-decoration:none">→ مهارات القراءة</a><button class="pill g" data-sk="play" data-id="${id}">🎮 العب</button></div>
   <div class="card skhead" style="--c:${s.col}"><h2>${s.ic} ${s.t}</h2><p>${s.d}</p></div>
+  ${typeof SXS!=='undefined'&&SXS[id]?`<a class="skhero" style="--c:${s.col}" href="#skx-${id}"><span class="pl">▶</span><span><b>🎬 ${gx('شاهد','شاهدي')} شرح لالي</b><small>شرح بالصوت والحركة، و${gx('جرّب','جرّبي')} بإصبعك!</small></span></a>`:''}
   <div class="card skstage"><div class="pick nw skpick"><label for="skSel">📚 اختر الحرف</label><select id="skSel" class="tsel big">${L.map((x,k)=>k<min?'':`<option value="${k}"${k===i?' selected':''}>حرف ${esc(x.n)} (${x.c})</option>`).join('')}</select></div><div class="skforms n${f.length}">${f.map((x,k)=>`<button class="skf" data-sk="say" data-s="${esc(x.s)}" style="--c:${s.col}" aria-label="${esc(x.n)}"><span class="skd">${x.d}</span><small>${x.n}${x.r?`<br>تُقرأ: <b>${x.r}</b>`:''}</small></button>`).join('')}</div>
    <div class="row"><button class="pill b" data-sk="all">🔊 اسمع الكل</button></div></div>
   ${skWhy(id,i)}
 `;
   $('#skSel').addEventListener('change',e=>{location.hash='sk-'+id+'-'+e.target.value});
-  SKS={id,i};setTimeout(()=>say(f.map(x=>x.s)),250)}
+  SKS={id,i};let seen=1;try{seen=localStorage.getItem('huroofi-sxseen-'+id)}catch(e){}if(!seen&&typeof SXS!=='undefined'&&SXS[id]){location.hash='skx-'+id;return}setTimeout(()=>say(f.map(x=>x.s)),250)}
 
 function skWhy(id,i){const c=skB(i),tile=(t,s,cls)=>`<button class="skt${cls?' '+cls:''}"${s?` data-sk="say" data-s="${esc(s)}"`:''}>${t}</button>`;
   if(id==='suk')return `<div class="card skwhy"><h3>🤔 كيف ننطق الحرف الساكن؟ ولماذا؟</h3>
@@ -4213,6 +4274,7 @@ function route(){
   else if(h==='shop')shopPage();
   else if(/^fun(-[a-z]+)?$/.test(h)&&typeof funRoute==='function')funRoute(h);
   else if(/^story(-[a-z]+)?$/.test(h)&&typeof storyRoute==='function')storyRoute(h);
+  else if(/^skx-[a-z]+$/.test(h)&&typeof skxShow==='function')skxShow(h.slice(4));
   else home();
   updStars();updMode();typeof updTabs==='function'&&updTabs();window.scrollTo(0,0);
 }
@@ -4411,6 +4473,15 @@ function popStart(){funStop();const ar=$('#poparea'),st=$('#popst');if(!ar)retur
   FT.t=setInterval(()=>{tm--;const e=$('#poptm');if(e)e.textContent=tm;if(tm<=0){const s=FT?FT.sc:sc;funStop();const best=funGet('popBest',0),nb=s>best;if(nb)funSet('popBest',s);confetti();tone('win');
     funModal(`<div style="font-size:60px">🎈</div><h2>${gx('رائع!','رائعة!')}</h2><p>${gx('فقّعت','فقّعتِ')} <b>${nA(s,'بالون واحد','بالونين','بالونات','بالون')}</b>${nb&&s?' 🎉 أفضل نتيجة لك!':''}</p><div class="row" style="justify-content:center;gap:8px"><button class="pill g" data-fun="popagain">🔁 مرة ثانية</button><a class="pill" href="#fun" style="text-decoration:none">🎮 لعبة ثانية</a></div>`)}},1000)}
 function funModal(html){document.querySelector('.modal')?.remove();const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="card pw" role="dialog">${html}</div>`;document.body.appendChild(m);m.addEventListener('click',e=>{if(e.target===m||e.target.closest('a,[data-fun]'))m.remove()})}
+
+
+
+
+
+
+
+
+
 
 
 
@@ -5284,16 +5355,16 @@ try{SPR_DUR.sto=75.07;ST_L.forEach((t,i)=>{CLIPS[t]=['sto',[0.0, 9.8, 15.84, 20.
 var ST_SHOW=i=>(typeof CT_CUR!=='undefined'&&CT_CUR&&CT_CUR.show&&CT_CUR.show[i])||ST_L[i]; // الكتابة على الشاشة بالفصحى
 var STORIES=[
  {id:'food',ic:'🍽️',t:'آداب الطعام',c:'#ff9f1c',free:true},
- {id:'dua',free:true,ic:'🤲',t:'أدعية يومي',c:'#22c07a'},
- {id:'salam',free:true,ic:'👋',t:'السلام',c:'#4d96ff'},
- {id:'truth',free:true,ic:'💎',t:'الصدق',c:'#9c5cff'}];
+ {id:'dua',ic:'🤲',t:'أدعية يومي',c:'#22c07a'},
+ {id:'salam',ic:'👋',t:'السلام',c:'#4d96ff'},
+ {id:'truth',ic:'💎',t:'الصدق',c:'#9c5cff'}];
 var stGot=()=>{try{return JSON.parse(localStorage.getItem('huroofi-story'))||{}}catch(e){return {}}};
 var STG=null;
 function storyHub(){const got=stGot();
   app.innerHTML=`<div class="sthub"><div class="sthead"><span class="funowl">🦉</span><div><h2>📖 قصص لالي</h2><p>${gx('اختر قصة واسمعها وشارك فيها','اختاري قصة واسمعيها وشاركي فيها')} ✨</p></div></div>
    <div class="shelf">${STORIES.map(s=>{const ok=!s.soon&&(s.free||kidAll());const tag=s.soon?'div':ok?'a':'div';
      return `<${tag} ${ok?`href="#story-${s.id}"`:s.soon?'':'data-act="pay" role="button" tabindex="0"'} class="book${s.soon?' soon':''}${!ok&&!s.soon?' lk':''}" style="--c:${s.c}">
-      <span class="bkspine"></span><span class="bkic">${s.ic}</span><b>${s.t}</b>${got[s.id]?'<span class="bkst">⭐</span>':''}${s.soon?'<em>قريباً</em>':''}${!ok&&!s.soon?'<em>🔒 مع الاشتراك</em>':''}</${tag}>`}).join('')}</div>
+      <span class="bkspine"></span><span class="bkic">${s.ic}</span><b>${s.t}</b>${got[s.id]?'<span class="bkst">⭐</span>':''}${s.soon?'<em>قريباً</em>':''}${!ok&&!s.soon?'<em>🔒 مع الاشتراك</em>':''}${s.free&&!kidAll()?'<em class="bkfree">🎁 مجانية</em>':''}</${tag}>`}).join('')}</div>
    <div class="shelfbar"></div></div>`}
 
 /* مشاهد قصة آداب الطعام */
@@ -5395,7 +5466,28 @@ function ctBtnFit(){const st=document.getElementById('ctst'),b=st&&st.querySelec
   for(const t of tries){set(...t);if(!hit())return}
   set(...tries[0])}
 window.addEventListener('resize',()=>setTimeout(()=>{ctPin();ctBtnFit()},50));
-function ctPlay(id){ctUse(id||'food');try{loadOne(CT_CUR.spr)}catch(e){}CTG={i:0,done:false,id:id||'food'};typeof track==='function'&&track('قصة-'+CTG.id);ctScene()}
+
+/* صيغة البنت: نحوّل أفعال الأمر في نصوص الصفحة إذا كانت المستخدمة بنتًا */
+var FEM_MAP=[['اضغط','اضغطي'],['اختر','اختاري'],['واختر','واختاري'],['اختره','اختاريه'],['واختره','واختاريه'],['اسمع','اسمعي'],['واسمع','واسمعي'],['ابدأ','ابدئي'],['العب','العبي'],['ساعد','ساعدي'],['اجمع','اجمعي'],['واجمع','واجمعي'],['انظر','انظري'],['اكتب','اكتبي'],['واكتبها','واكتبيها'],['ارسم','ارسمي'],['وارسم','وارسمي'],['وارسمه','وارسميه'],['أكمل','أكملي'],['كمّل','كمّلي'],['اشترِ','اشتري'],['واشترِ','واشتري'],['امشِ','امشي'],['وامشِ','وامشي'],['حاول','حاولي'],['المس','المسي'],['ركّب','ركّبي'],['التقط','التقطي'],['لتسمعه','لتسمعيه'],['وتتعلّمه','وتتعلّميه'],['اسمك','اسمكِ'],['يساعدك','يساعدكِ'],['أضف','أضيفي'],['تعال','تعالي'],['كرّر','كرّري'],['شاهد','شاهدي'],['جرّب','جرّبي'],['رتّب','رتّبي'],['اقرأ','اقرئي']];
+var FEM_RE=new RegExp('(^|[^\\u0600-\\u06FF])('+FEM_MAP.map(x=>x[0]).sort((a,b)=>b.length-a.length).join('|')+')(?![\\u0600-\\u06FF\\u064B-\\u0652])','g'),FEM_D=Object.fromEntries(FEM_MAP);
+function femTxt(t){return t.replace(FEM_RE,(m,a,w)=>a+FEM_D[w])}
+function femNode(root){if(!girl()||!root)return;const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;return !p||p.closest('input,textarea,script,style,[data-nofem]')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}});
+  let n;while(n=tw.nextNode()){const v=n.nodeValue;if(v&&/[\u0600-\u06FF]/.test(v)){const r=femTxt(v);if(r!==v)n.nodeValue=r}}
+  (root.querySelectorAll?root.querySelectorAll('[placeholder],[aria-label]'):[]).forEach(e=>{['placeholder','aria-label'].forEach(k=>{const v=e.getAttribute(k);if(v){const r=femTxt(v);if(r!==v)e.setAttribute(k,r)}})})}
+try{const fo=new MutationObserver(ms=>{if(!girl())return;for(const m of ms){m.addedNodes.forEach(x=>{if(x.nodeType===1)femNode(x);else if(x.nodeType===3&&x.parentElement)femNode(x.parentElement)});if(m.type==='characterData'&&m.target.parentElement)femNode(m.target.parentElement)}});
+  addEventListener('DOMContentLoaded',()=>{fo.observe(document.body,{childList:true,subtree:true,characterData:true});femNode(document.body)});if(document.body){fo.observe(document.body,{childList:true,subtree:true,characterData:true})}}catch(e){}
+/* تجهيز القصة: نحمّل كل صورها وصوتها قبل أول مشهد، فما تتقطع الصور بين المشاهد */
+var CT_IMGS={};
+function ctPre(cb){const urls=new Set();try{CT_SC.forEach(sc=>{const h=(sc.bg||'')+(typeof sc.cast==='function'?sc.cast():'');(h.match(/(?:src="|url\()([^")]+\.(?:png|jpe?g|webp))/g)||[]).forEach(m=>urls.add(m.replace(/^(src="|url\()/,'')))})}catch(e){}
+  ['q-liv.jpg','q-bed.jpg','q-kit.jpg','q-bth.jpg','q-bath.jpg','q-sleep.jpg','q-hall.jpg','q-yard.jpg'].forEach(u=>{if(CT_SC.some(sc=>(sc.bg||'').includes(u)))urls.add(u)});
+  const ps=[...urls].map(u=>{if(CT_IMGS[u])return CT_IMGS[u].p;const im=new Image();im.decoding='async';im.src=u;const pr=(im.decode?im.decode():new Promise(r=>{im.onload=r})).catch(()=>{});CT_IMGS[u]={im,p:pr};return pr});
+  try{ps.push(loadOne(CT_CUR.spr))}catch(e){}
+  let done=false;const go=()=>{if(done)return;done=true;cb()};Promise.all(ps).then(go);setTimeout(go,6000)}
+function ctPlay(id){ctUse(id||'food');CTG={i:0,done:false,id:id||'food'};typeof track==='function'&&track('قصة-'+CTG.id);const g=CTG;
+  app.innerHTML=`<div class="ctload"><div class="ctlo">${typeof CT_LA!=='undefined'?CT_LA:'🦉'}</div><b>لالي تجهّز القصة…</b><i></i></div>`;
+  ctPre(()=>{if(CTG===g&&location.hash.startsWith('#story-'))ctScene()})}
+/* الأجهزة الضعيفة: نشيل الظلال الثقيلة عن الصور المتحركة */
+try{const lo=(navigator.deviceMemory&&navigator.deviceMemory<=3)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4)||/Android [4-8]\b/.test(navigator.userAgent);if(lo)document.documentElement.classList.add('lite')}catch(e){}
 function ctScene(){if(!window.CTG)return;const g=CTG,s=CT_SC[g.i],L=ctL(s);g.done=false;clearTimeout(g.nag);CT_SPK=null;
   app.innerHTML=`<div class="ctstage" id="ctst">${s.bg}${s.cast()}
    <div class="ctbub ${s.who}" id="ctbub"><p id="ctcap">${ST_SHOW(L)}</p></div>
@@ -5541,11 +5633,22 @@ var CT_CUR=STORY_DATA.food;
 
 
 
+
+
+
+
+
+
+
+
+
 /* ============ ٣ قصص جديدة: المشاركة، ترتيب الغرفة، تنظيف الأسنان ============ */
 var CT_BATH=`<div class="ctreal bt" style="background-image:url(q-bath.jpg)"></div>`;
 /* صورة مثبّتة على الخلفية: x,y نقطة القاعدة، w عرضها بنفس مقياس الخلفية */
 function ctP(src,pin,w,cls,extra){return `<span class="ctpr ${cls||''}" data-pin="${pin}" style="--w:${w}" ${extra||''}><img src="${src}" alt="" draggable="false"></span>`}
-STORIES.push({id:'share',free:true,ic:'🧸',t:'المشاركة',c:'#ff7a45'},{id:'tidy',free:true,ic:'🧹',t:'ترتيب الغرفة',c:'#14b8a6'},{id:'teeth',free:true,ic:'🦷',t:'نظافة الأسنان',c:'#0ea5e9'});
+STORIES.push({id:'share',ic:'🧸',t:'المشاركة',c:'#ff7a45'},{id:'tidy',ic:'🧹',t:'ترتيب الغرفة',c:'#14b8a6'},{id:'teeth',free:true,ic:'🦷',t:'نظافة الأسنان',c:'#0ea5e9'});
+/* المجانية أول الرف جنب بعض */
+STORIES.sort((a,b)=>(b.free?1:0)-(a.free?1:0));
 
 /* ---------- ١. المشاركة ---------- */
 STORY_DATA.share={spr:'sshr',L:['هَيَّا نَسْمَعُ قِصَّةَ عُمَرَ وَالسَّيَّارَةِ الحَمْرَاءِ!',
@@ -5751,6 +5854,126 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a2]');if(!
     if(b.dataset.b===need){b.disabled=true;b.classList.add('used');const sl=document.querySelector(`.a2slot[data-j="${q.pos}"]`);if(sl){sl.textContent=q.cl[q.pos];sl.classList.add('on')}tap();q.pos++;
       if(q.pos>=q.base.length){const sw=document.querySelector('.a2slots');sw&&sw.classList.add('full');a2Good(b)}}
     else a2Bad(b)}});
+
+/* ============ شرح لالي المتحرك لمهارات القراءة (صوت رزان) + نشاط باللمس ============ */
+try{SPR_DUR.ssk=93.57;SPR_DUR.skm=45.32;
+ const A={tan:[[0.13,2.6],[2.62,5.3],[5.3,9.92],[9.94,13.7],[13.69,19.46],[19.46,27.55],[27.54,31.35]],
+  suk:[[52.55,54.4],[54.38,58.56],[58.54,62.88],[62.86,66.6],[66.58,70.45]]};
+ Object.keys(A).forEach(id=>A[id].forEach(([a,b],k)=>{CLIPS['skx_'+id+(k+1)]=['ssk',a,b-a]}));
+ [[21.42,23.42],[23.7,26.35],[26.7,31.38],[31.64,37.16],[37.46,41.62],[41.9,45.3]].forEach(([a,b],k)=>{CLIPS['skx_mad'+(k+1)]=['skm',a,b-a]});
+ SPR_DUR.sks=26.59;[[0,2.3],[2.5,7.6],[7.9,15.85],[16.05,21.6],[21.8,26.4]].forEach(([a,b],k)=>{CLIPS['skx_sha'+(k+1)]=['sks',a,b-a]});
+}catch(e){}
+function sxMk(t){const P={
+ fan:'<path d="M30 34 L60 18" stroke-width="10"/><path d="M40 52 L70 36" stroke-width="10"/>',
+ kan:'<path d="M30 70 L60 54" stroke-width="10"/><path d="M40 88 L70 72" stroke-width="10"/>',
+ dan:'<path d="M44 40 C30 41 30 20 42 18 C53 16 56 28 49 36 C43 44 36 49 28 51" stroke-width="8"/><path d="M76 40 C62 41 62 20 74 18 C85 16 88 28 81 36 C75 44 68 49 60 51" stroke-width="8"/>',
+ suk:'<circle cx="50" cy="30" r="13" stroke-width="8"/>'}[t];
+ return `<svg class="sxmk" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${P}</g><path d="M14 62 H86" stroke="#c9b9a9" stroke-width="6" stroke-linecap="round"/></svg>`}
+var SX=null;
+function sxStop(){if(!SX)return;SX.t.forEach(clearTimeout);SX.dead=1;SX=null;try{stopAll()}catch(e){}}
+addEventListener('hashchange',()=>{if(!/^#skx-/.test(location.hash))sxStop()});
+function sxT(f,ms){const g=SX;if(!g)return;g.t.push(setTimeout(()=>{if(SX===g&&!g.dead)f()},ms))}
+function sxSay(k,cb){const g=SX,c=CLIPS[k];if(!g)return;const t0=Date.now(),need=(c?c[2]:3)*1000;say(k,()=>{if(SX!==g)return;const left=need-(Date.now()-t0)-150;if(left>0)sxT(cb,left);else cb()})}
+const sxLa=()=>`<div class="flla">${typeof CT_LA!=='undefined'?CT_LA:'🦉'}</div>`;
+const sxC=(t,cls)=>`<span class="sxc ${cls||''}">${t}</span>`;
+function sxIn(s,html){s.insertAdjacentHTML('beforeend',html)}
+var SXS={
+ tan:[
+  s=>{s.innerHTML=sxLa()+`<div class="flcap big">〰️ التنوين</div>`},
+  s=>{s.innerHTML=`<div class="flcap">اسمع هذا الحرف 👂</div>`;sxT(()=>sxIn(s,`<div class="sxbig">بَ</div>`),1500)},
+  s=>{s.innerHTML=`<div class="sxrow"><span class="sxbig">بَ</span><span class="sxbig nn hide">نْ</span></div><div class="flcap">نضيف نونًا ساكنة صغيرة</div>`;
+    sxT(()=>s.querySelector('.nn').classList.remove('hide'),2600);sxT(()=>{s.querySelector('.sxrow').outerHTML=`<div class="sxbig">بَ<span class="nnc">نْ</span></div>`;sxIn(s,`<div class="sxsnd">🔊 بَنْ</div>`)},3700)},
+  s=>{s.innerHTML=`<div class="sxrow"><span class="sxbig">بَ</span><span class="sxbig nn">نْ</span></div><div class="sxtwo"><span class="ok">👂 نسمعها</span><span class="no hide">✍️ لا نكتبها</span></div>`;
+    sxT(()=>{s.querySelector('.no').classList.remove('hide');s.querySelector('.nn').classList.add('gone')},2500)},
+  s=>{s.innerHTML=`<div class="sxbig sxmorph">بً</div><div class="flcap">بدلها نرسم حركتين</div><div class="sxmarks"></div>`;
+    const m=s.querySelector('.sxmarks');[['fan','فتحتين',2200],['dan','ضمّتين',3400],['kan','كسرتين',4500]].forEach(([g,n,t])=>sxT(()=>m.insertAdjacentHTML('beforeend',`<span><b>${sxMk(g)}</b><small>${n}</small></span>`),t))},
+  s=>{s.innerHTML=`<div class="sxcards"><span class="c1">بٌ<small>تنوين الضم</small></span><span class="c2">بًا<small>تنوين الفتح</small></span><span class="c3">بٍ<small>تنوين الكسر</small></span></div>`;
+    [[1,600],[2,3300],[3,6000]].forEach(([k,t])=>sxT(()=>{s.querySelectorAll('.sxcards span').forEach(x=>x.classList.remove('on'));s.querySelector('.c'+k).classList.add('on','seen')},t))},
+  'act'],
+ sha:[
+  s=>{s.innerHTML=sxLa()+`<div class="flcap big">〽️ الشدّة</div>`},
+  s=>{s.innerHTML=`<div class="sxrow"><span class="sxcard a hide">أَبْ<small>ساكن</small></span><span class="sxcard b hide">بَ<small>متحرّك</small></span></div>`;
+    sxT(()=>s.querySelector('.a').classList.remove('hide'),1900);sxT(()=>s.querySelector('.b').classList.remove('hide'),4500)},
+  s=>{s.innerHTML=`<div class="sxrow sxpush"><span class="sxcard a">أَبْ</span><span class="sxcard b">بَ</span></div><div class="flcap">يلتصقان… 🤝</div>`;
+    sxT(()=>s.querySelector('.sxpush').classList.add('go'),2400);sxT(()=>{s.innerHTML=`<div class="sxbig sxdrop">أَبَّ</div><div class="flcap">ونضع فوقه الشدّة ّ</div>`},5600)},
+  s=>{s.innerHTML=`<div class="sxeq"><span>بْ</span><b>+</b><span>بَ</span><b>=</b><span class="res">بَّ</span></div><div class="flcap">حرفان في حرف واحد! ✌️</div>`},
+  'act'],
+ suk:[
+  s=>{s.innerHTML=sxLa()+`<div class="flcap big">⭕ السكون</div>`},
+  s=>{s.innerHTML=`<div class="sxroad"><div class="sxcar drive"><span class="sxcl">بَ</span><i>🚗</i></div></div><div class="flcap">الحرف يتحرّك بالحركات</div>`;
+    const c=s.querySelector('.sxcl');[['بُ',2900],['بِ',3500]].forEach(([t,ms])=>sxT(()=>{c.textContent=t;c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump')},ms))},
+  s=>{s.innerHTML=`<div class="sxroad"><div class="sxcar drive"><span class="sxcl">بْ</span><i>🚗</i></div></div><div class="flcap">دائرة صغيرة فوقه ⭕… نتوقّف!</div>`;
+    sxT(()=>{s.querySelector('.sxcar').classList.replace('drive','stop');sxIn(s.querySelector('.sxroad'),'<span class="sxsign">🛑</span>')},3000)},
+  s=>{s.innerHTML=`<div class="sxsign big">🛑</div><div class="flcap big">السكون = قِفْ!</div>`;sxT(()=>sxIn(s,`<div class="sxbig">أَبْ</div>`),2900)},
+  'act'],
+ mad:[
+  s=>{s.innerHTML=sxLa()+`<div class="flcap big">➰ المدود</div>`},
+  s=>{s.innerHTML=`<div class="sxbig">بَ</div><div class="sxbar short"></div><div class="flcap">صوت قصير</div>`},
+  s=>{s.innerHTML=`<div class="sxrow"><span class="sxbig">بَ</span><span class="sxbig alf hide">ا</span></div><div class="sxbar"></div><div class="flcap">الألف بعد الفتحة… يطول الصوت!</div>`;
+    sxT(()=>{s.querySelector('.alf').classList.remove('hide');s.querySelector('.sxbar').classList.add('long')},3600);sxT(()=>{s.querySelector('.sxrow').outerHTML=`<div class="sxbig">بَ<span class="alc">ا</span></div>`},4400)},
+  s=>{s.innerHTML=`<div class="sxcards"><span class="c1">بُو<small>الواو بعد الضمة</small><i class="sxbar"></i></span><span class="c2">بِي<small>الياء بعد الكسرة</small><i class="sxbar"></i></span></div>`;
+    [[1,1300],[2,4300]].forEach(([k,t])=>sxT(()=>{const c=s.querySelector('.c'+k);c.classList.add('on','seen');c.querySelector('.sxbar').classList.add('long')},t))},
+  s=>{s.innerHTML=`<div class="flcap">حروف المدّ</div><div class="sxmarks big"></div>`;const m=s.querySelector('.sxmarks');[['ا',1600],['و',2400],['ي',3300]].forEach(([g,t])=>sxT(()=>m.insertAdjacentHTML('beforeend',`<span><b>${g}</b></span>`),t))},
+  'act']};
+var SX_T={tan:'التنوين',sha:'الشدّة',suk:'السكون',mad:'المدود'};
+function skxShow(id){sxStop();if(!SXS[id]){location.hash='skills';return}
+  if(typeof skFree==='function'&&!skFree(id)){location.hash='skills';return}
+  SX={t:[],k:0,id};
+  app.innerHTML=`<div class="flfs sxfs"><div class="flbar"><a class="pill" href="#sk-${id}" style="text-decoration:none" aria-label="خروج">✖</a><div class="flprog"><i id="sxpi"></i></div><button class="pill" id="sxrep" aria-label="أعد الجملة">🔁</button><button class="pill" id="sxnx" aria-label="التالي">⏭</button></div>
+   <div class="flstage" id="sxs"><div class="flload">🦉 لحظة…</div></div></div>`;
+  $('#sxrep').onclick=()=>{if(!SX)return;tap();sxGo(SX.k)};$('#sxnx').onclick=()=>{if(!SX)return;tap();sxGo(Math.min(SXS[id].length-1,SX.k+1))};
+  try{localStorage.setItem('huroofi-sxseen-'+id,'1')}catch(e){}
+  const g=SX;let started=false;const go=()=>{if(started||SX!==g)return;started=true;sxGo(0)};
+  Promise.all([({mad:'skm',sha:'sks'})[id]||'ssk'].map(n=>Promise.resolve(typeof loadOne==='function'?loadOne(n):0).catch(()=>{}))).then(go,go);setTimeout(go,3500)}
+function sxGo(k){const g=SX;if(!g)return;g.t.forEach(clearTimeout);g.t=[];try{stopAll()}catch(e){}g.k=k;const s=$('#sxs');if(!s)return;const st=SXS[g.id];
+  $('#sxpi').style.width=((k+1)/st.length*100)+'%';s.className='flstage in';void s.offsetWidth;
+  const clip='skx_'+g.id+(k+1);
+  if(st[k]==='act'){SXA[g.id](s,0);sxSay(clip,()=>{});return}
+  st[k](s);sxSay(clip,()=>{sxT(()=>sxGo(k+1),600)})}
+/* ---------- الأنشطة ---------- */
+function sxDone(s){const g=SX;typeof track==='function'&&track('أكمل-skx-'+g.id);try{confetti();tone('win')}catch(e){}
+  s.innerHTML=`<div class="flem" style="font-size:90px">🏆</div><div class="flcap big">${gx('برافو! صرت بطل ','برافو! صرتِ بطلة ')}${SX_T[g.id]}! 🎉</div>
+   <div class="row" style="justify-content:center;gap:10px;margin-top:12px;flex-wrap:wrap"><button class="pill" id="sxagain">🔁 ${gx('شوف','شوفي')} الشرح مرة ثانية</button><a class="pill g" href="#sk-${g.id}" style="text-decoration:none">📚 ${gx('جرّب','جرّبي')} حروف ثانية</a><button class="pill b" data-sk="play" data-id="${g.id}">🎮 ${gx('العب','العبي')}</button></div>`;
+  $('#sxagain').onclick=()=>{tap();sxGo(0)}}
+function sxRound(n){return [1,10,23][n%3]}/* ب، ز، ن */
+/* سحب عنصر وإفلاته على هدف، أو لمسه مباشرة */
+function sxDrag(el,target,onDrop){let sx=0,sy=0,on=false;
+  el.addEventListener('pointerdown',e=>{on=true;sx=e.clientX;sy=e.clientY;el.setPointerCapture(e.pointerId);el.classList.add('drag')});
+  el.addEventListener('pointermove',e=>{if(!on)return;el.style.transform=`translate(${e.clientX-sx}px,${e.clientY-sy}px) scale(1.1)`});
+  const up=e=>{if(!on)return;on=false;el.classList.remove('drag');const moved=Math.hypot(e.clientX-sx,e.clientY-sy);el.style.transform='';
+    const r=target.getBoundingClientRect(),hit=e.clientX>r.left-30&&e.clientX<r.right+30&&e.clientY>r.top-30&&e.clientY<r.bottom+30;
+    if(hit||moved<8)onDrop()};
+  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',()=>{on=false;el.classList.remove('drag');el.style.transform=''})}
+var SXA={
+ tan:(s,n)=>{const i=1,c=L[i].c,done=new Set();
+  s.innerHTML=`<div class="flcap">${gx('اسحب','اسحبي')} التنوين إلى الحرف 👇</div><div class="sxtgt" id="sxt">${c}</div><div class="sxsnd" id="sxo"></div>
+   <div class="sxchips">${[['dan','تنوين الضم',0],['fan','تنوين الفتح',1],['kan','تنوين الكسر',2]].map(([m,nm,k])=>`<button class="sxchip" data-k="${k}"><b>${sxMk(m)}</b><small>${nm}</small></button>`).join('')}</div>`;
+  const t=$('#sxt');s.querySelectorAll('.sxchip').forEach(ch=>sxDrag(ch,t,()=>{const k=+ch.dataset.k,f=skForms('tan',i)[k];t.textContent=f.d;t.classList.remove('pop');void t.offsetWidth;t.classList.add('pop');
+    $('#sxo').textContent='🔊 '+f.d;say(f.s);ch.classList.add('used');done.add(k);if(done.size===3)sxT(()=>sxDone(s),2200)}))},
+ sha:(s,n)=>{if(n>=3){sxDone(s);return}const i=sxRound(n),c=L[i].c;
+  s.innerHTML=`<div class="flcap">${gx('ادفع','ادفعي')} الحرفين نحو بعض 🤝 (${n+1}/3)</div><div class="sxrow sxpush"><span class="sxcard a" id="sxa">أَ${c}ْ</span><span class="sxcard b" id="sxb">${c}َ</span></div><div class="sxsnd" id="sxo"></div>`;
+  const a=$('#sxa'),b=$('#sxb');let fired=false;const go=()=>{if(fired)return;fired=true;s.querySelector('.sxpush').classList.add('go');tone('good');
+    sxT(()=>{s.querySelector('.sxpush').outerHTML=`<div class="sxbig sxdrop">أَ${c}َّ</div>`;$('#sxo').textContent='🔊 أَ'+c+'َّ';say(SKP.sha[(i-1)*3])},650);sxT(()=>SXA.sha(s,n+1),3200)};
+  sxDrag(a,b,go);sxDrag(b,a,go)},
+ suk:(s,n)=>{if(n>=3){sxDone(s);return}const i=sxRound(n),c=L[i].c;
+  s.innerHTML=`<div class="flcap">${gx('ضع','ضعي')} السكون على الحرف ⭕ (${n+1}/3)</div><div class="sxroad"><div class="sxcar drive" id="sxcar"><span class="sxcl" id="sxt">${c}َ</span><i>🚗</i></div></div><button class="sxchip one" id="sxk"><b>${sxMk('suk')}</b><small>سكون</small></button><div class="sxsnd" id="sxo"></div>`;
+  const t=$('#sxt'),k=$('#sxk');sxDrag(k,t,()=>{k.classList.add('used');t.textContent=c+'ْ';$('#sxcar').classList.replace('drive','stop');$('#sxcar').insertAdjacentHTML('beforeend','<span class="sxsign">🛑</span>');
+    $('#sxo').textContent='🔊 أَ'+c+'ْ';tone('good');say(SKP.suk[i]);sxT(()=>SXA.suk(s,n+1),3000)})},
+ mad:(s,n)=>{if(n>=3){sxDone(s);return}const i=1,f=skForms('mad',i)[n],base=['بَ','بُ','بِ'][n],vw=['ا','و','ي'][n];
+  s.innerHTML=`<div class="flcap">${gx('اسحب','اسحبي')} الحرف ${vw} ومدّ الصوت ➰ (${n+1}/3)</div>
+   <div class="sxband" id="sxband"><span class="sxbase">${base}</span><i class="sxrub" id="sxrub"></i><span class="sxvw" id="sxvw">${vw}</span></div><div class="sxsnd" id="sxo"></div>`;
+  const vwEl=$('#sxvw'),rub=$('#sxrub'),band=$('#sxband');let on=false,x0=0,d=0,fired=false;
+  vwEl.addEventListener('pointerdown',e=>{if(fired)return;on=true;x0=e.clientX;vwEl.setPointerCapture(e.pointerId)});
+  vwEl.addEventListener('pointermove',e=>{if(!on)return;d=Math.max(0,Math.min(band.clientWidth*.55,x0-e.clientX));rub.style.width=(20+d)+'px';rub.classList.toggle('far',d>band.clientWidth*.3)});
+  const up=()=>{if(!on)return;on=false;if(d>band.clientWidth*.3||d<6){fired=true;rub.style.width=Math.max(20+d,band.clientWidth*.45)+'px';rub.classList.add('far');band.insertAdjacentHTML('afterend',`<div class="sxbig sxdrop">${f.d}</div>`);$('#sxo').textContent='🔊 '+f.d;tone('good');say(f.s);sxT(()=>SXA.mad(s,n+1),2800)}
+    else{rub.style.width='20px';say(syl(i,['f','d','k'][n]))}};
+  vwEl.addEventListener('pointerup',up);vwEl.addEventListener('pointercancel',up)}};
+
+/* نجهّز صوت الشرح من بدري لما يفتح الطفل صفحة المهارات */
+addEventListener('hashchange',()=>{if(/^#sk(ills|-)/.test(location.hash)&&typeof loadOne==='function'){try{loadOne('ssk');loadOne('skm');loadOne('sks')}catch(e){}}});
+
+/* شرح الشدة موقوف مؤقتًا لين نلقى تسجيل بنطق صحيح وصوت طبيعي */
+var SX_SHA_OFF=true;if(SX_SHA_OFF){try{delete SXS.sha}catch(e){}}
 
 function ctUse(id){const d=STORY_DATA[id]||STORY_DATA.food;CT_CUR=d;ST_L=d.L;CT_SC=d.sc}
 

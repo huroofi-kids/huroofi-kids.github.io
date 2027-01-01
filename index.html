@@ -3472,20 +3472,37 @@ function bdSetup(){const c=$('#bdc');if(!c)return;const ctx=c.getContext('2d');
   const fit=()=>{const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=r.width*d;c.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);bdDraw()};
   const pt=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
   let cur=null;
-  c.addEventListener('pointerdown',e=>{e.preventDefault();c.setPointerCapture(e.pointerId);cur={c:BD.er?null:BD.col,w:BD.er?BD.w*2.4:BD.w,p:[pt(e)]};BD.S.push(cur);bdDraw()});
-  c.addEventListener('pointermove',e=>{if(!cur)return;e.preventDefault();const ev=e.getCoalescedEvents?e.getCoalescedEvents():[e];ev.forEach(x=>cur.p.push(pt(x)));bdDraw()});
-  const end=()=>{cur=null};c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+  /* الرسم يصير قطعة قطعة على طبقة محفوظة، والشاشة تتحدّث مرة وحدة كل إطار، فيبقى الخط ناعم حتى لو الرسمة كبيرة */
+  let rc=null,raf=0;const ptr=e=>[(e.clientX-rc.left)/rc.width,(e.clientY-rc.top)/rc.height];
+  const frame=()=>{raf=0;bdComp()};const ask=()=>{if(!raf)raf=requestAnimationFrame(frame)};
+  c.addEventListener('pointerdown',e=>{e.preventDefault();if(cur)return;c.setPointerCapture(e.pointerId);rc=c.getBoundingClientRect();cur={c:BD.er?null:BD.col,w:BD.er?BD.w*2.4:BD.w,p:[ptr(e)],id:e.pointerId,n:0};BD.S.push(cur);bdSeg(cur);ask()});
+  c.addEventListener('pointermove',e=>{if(!cur||e.pointerId!==cur.id)return;e.preventDefault();const ev=e.getCoalescedEvents?e.getCoalescedEvents():[e];(ev.length?ev:[e]).forEach(x=>cur.p.push(ptr(x)));bdSeg(cur);ask()});
+  const end=e=>{if(!cur||(e&&e.pointerId!==cur.id))return;bdSeg(cur,true);cur=null;ask()};c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
   const sz=()=>{const hd=document.querySelector('.top');if(hd)document.documentElement.style.setProperty('--hdr',(hd.offsetHeight+6)+'px');const t=c.getBoundingClientRect().top+scrollY;c.style.height=Math.max(260,innerHeight-t-10)+'px';fit()};
   sz();setTimeout(()=>document.getElementById('bdc')&&sz(),400);const rs=()=>{if(!document.getElementById('bdc'))return removeEventListener('resize',rs);sz()};addEventListener('resize',rs)}
-function bdDraw(){const c=$('#bdc');if(!c)return;const ctx=c.getContext('2d'),d=devicePixelRatio||1,W=c.width/d,H=c.height/d;
+function bdLayer(c){const o=bdDraw.o||(bdDraw.o=document.createElement('canvas'));if(o.width!==c.width||o.height!==c.height){o.width=c.width;o.height=c.height;bdDraw.dirty=1}return o}
+function bdStyle(x,s,k){x.globalCompositeOperation=s.c?'source-over':'destination-out';x.strokeStyle=s.c||'#000';x.fillStyle=s.c||'#000';x.lineWidth=s.w*Math.max(.8,k);x.lineCap='round';x.lineJoin='round'}
+/* يرسم الجزء الجديد من الخط فقط على الطبقة */
+function bdSeg(s,last){const c=$('#bdc');if(!c)return;const d=devicePixelRatio||1,W=c.width/d,H=c.height/d,o=bdLayer(c);if(bdDraw.dirty){bdDraw();return}
+  const x=o.getContext('2d');x.setTransform(d,0,0,d,0,0);bdStyle(x,s,Math.min(W,H)/500);const P=s.p,n=P.length,q=i=>[P[i][0]*W,P[i][1]*H];
+  if(n===1){const a=q(0);x.beginPath();x.arc(a[0],a[1],x.lineWidth/2,0,7);x.fill();s.n=1;s.lm=a;return}
+  let i=Math.max(1,s.n);x.beginPath();x.moveTo(s.lm[0],s.lm[1]);
+  for(;i<n-1;i++){const a=q(i),b=q(i+1),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];x.quadraticCurveTo(a[0],a[1],m[0],m[1]);s.lm=m}
+  if(last){const l=q(n-1);x.lineTo(l[0],l[1]);s.lm=l}x.stroke();x.globalCompositeOperation='source-over';s.n=Math.max(i,1)}
+/* يلصق الخلفية والطبقة على الشاشة */
+function bdComp(){const c=$('#bdc');if(!c)return;const ctx=c.getContext('2d'),d=devicePixelRatio||1,W=c.width/d,H=c.height/d;
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+  if(BD.bg==='lines'){const g=Math.max(70,H/5);ctx.strokeStyle='#cfe0f5';ctx.lineWidth=2;for(let y=g;y<H;y+=g){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}}
+  ctx.drawImage(bdLayer(c),0,0,W,H)}
+function bdDraw(){const c=$('#bdc');if(!c)return;bdDraw.dirty=0;const ctx=c.getContext('2d'),d=devicePixelRatio||1,W=c.width/d,H=c.height/d;
   ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
   if(BD.bg==='lines'){const g=Math.max(70,H/5);ctx.strokeStyle='#cfe0f5';ctx.lineWidth=2;for(let y=g;y<H;y+=g){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}}
   const o=bdDraw.o||(bdDraw.o=document.createElement('canvas'));if(o.width!==c.width||o.height!==c.height){o.width=c.width;o.height=c.height}
   const x=o.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,o.width,o.height);x.setTransform(d,0,0,d,0,0);
   const k=Math.min(W,H)/500;
   BD.S.forEach(s=>{x.globalCompositeOperation=s.c?'source-over':'destination-out';x.strokeStyle=s.c||'#000';x.fillStyle=s.c||'#000';x.lineWidth=s.w*Math.max(.8,k);x.lineCap='round';x.lineJoin='round';
-    const p=s.p.map(([a,b])=>[a*W,b*H]);if(p.length===1){x.beginPath();x.arc(p[0][0],p[0][1],x.lineWidth/2,0,7);x.fill();return}
-    x.beginPath();x.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length-1;i++){const mx=(p[i][0]+p[i+1][0])/2,my=(p[i][1]+p[i+1][1])/2;x.quadraticCurveTo(p[i][0],p[i][1],mx,my)}const l=p[p.length-1];x.lineTo(l[0],l[1]);x.stroke()});
+    const p=s.p.map(([a,b])=>[a*W,b*H]);if(p.length===1){x.beginPath();x.arc(p[0][0],p[0][1],x.lineWidth/2,0,7);x.fill();s.n=1;s.lm=p[0];return}
+    x.beginPath();x.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length-1;i++){const mx=(p[i][0]+p[i+1][0])/2,my=(p[i][1]+p[i+1][1])/2;x.quadraticCurveTo(p[i][0],p[i][1],mx,my)}const l=p[p.length-1];x.lineTo(l[0],l[1]);x.stroke();const N=p.length;s.n=Math.max(1,N-1);s.lm=N>1?[(p[N-2][0]+p[N-1][0])/2,(p[N-2][1]+p[N-1][1])/2]:p[0]});
   x.globalCompositeOperation='source-over';ctx.drawImage(o,0,0,W,H)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bd]');if(!b)return;const a=b.dataset.bd;
   if(a==='col'){BD.col=b.dataset.c;BD.er=false}
